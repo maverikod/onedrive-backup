@@ -229,7 +229,7 @@ laws:
     package, `postinst`, settings file, config template, argument surface, networks, systemd
     unit or live pipeline] The house standard is the eight binding points restated in
     `ops/delivery.yaml` `packaging_standard` — three artefacts, package-owned identity, templated
-    configuration, an argument surface, peers by network name, rollback-ready deployment, deploy
+    configuration, an argument surface, peers by network name, rollback by re-pull with only the running images kept on the host, deploy
     proven by output, one auto-discovered pipeline — read there before the first such change.
     Its full text is `docs/service_packaging_standard.md` of the reference project `ai-editor`;
     a project carries its own copy only where one exists. A missing copy is not a blocker and
@@ -373,8 +373,9 @@ laws:
     только по команде пользователя"), never on its own and never as a default. These are the only checks that ever target
     production: the pipeline targets DEV by default and accepts the production target only on
     `main` (`PIPELINE_ENV=prod`) against the production installation that reports the version
-    `build.sh --dev no` has just deployed. A RED production check is reported at once with its exact output; the previous image and spec stay
-    on the host for rollback (`service_packaging_standard`). (d) Afterwards the checkout returns to
+    `build.sh --dev no` has just deployed. A RED production check is reported at once with its exact output; a rollback re-pulls the previous
+    published image from the registry, and no rollback image stays on the host
+    (`service_packaging_standard`). (d) Afterwards the checkout returns to
     the working branch. (3) PORTS: every port of the dev installation, the database container's
     included, is the production port + 20000 when that stays within the valid port range (≤
     65535), otherwise the production port + 10000; when that too leaves the range, the DEV pass of
@@ -574,13 +575,20 @@ laws:
     run's holder holds every required lease before the first check, the expiry moves forward after
     a renew, and no lease of the holder is left right after a run that ended GREEN, one that ended
     RED and one stopped by SIGTERM.
-    (7) BUSY LEASE — `build.sh` POLLS (user, 2026-11-25: "build.sh должен с интервалом в 10 сек
-    опрашивать сервер аренды, если аренда занята. Выход по таймауту через 3 часа"): when
-    ai-devlease answers that the service is busy — `deploy_start` `SERVICE_IN_USE` (foreign
-    leases), `DEPLOY_ACTIVE` (a foreign deploy or exclusive lock), `acquire`
-    `EXCLUSIVE_LOCK_ACTIVE` — `build.sh` neither fails nor gives up: it polls ai-devlease every
-    10 SECONDS, repeating the refused call (`deploy_start` with `wait_seconds` 0) 10 s after each
-    busy answer, logs every attempt with the blockers (holder, kind, `expires_at`) and the time
+    (7) BUSY LEASE — `build.sh` QUEUES AND POLLS (user, 2026-11-25: "build.sh должен с интервалом
+    в 10 сек опрашивать сервер аренды, если аренда занята. Выход по таймауту через 3 часа"; user,
+    2026-11-26: "Ждать 900 с"): `deploy_start` is ALWAYS called with `wait_seconds` 900, the
+    ai-devlease maximum, never 0. The client's request timeout for that call must be longer than
+    `wait_seconds`; a project whose client timeout is shorter passes the largest value below it
+    (doc-store: 600 under a 700 s timeout), still never 0. With `wait_seconds` above 0 ai-devlease
+    writes the deploy row at the start of the wait, so new `acquire`s queue behind the deploy while
+    the current foreign holders finish; with 0 it writes no row, refuses at once and the deploy
+    starves behind a stream of new short leases. When ai-devlease answers that the service is busy
+    — `deploy_start` `SERVICE_IN_USE` after its wait (foreign leases still held), `DEPLOY_ACTIVE`
+    (a foreign deploy or exclusive lock), `acquire` `EXCLUSIVE_LOCK_ACTIVE` — `build.sh` neither
+    fails nor gives up: it polls ai-devlease every 10 SECONDS, repeating the refused call 10 s
+    after each busy answer under the SAME holder (`deploy_start` again with the same `wait_seconds`
+    900, never 0), logs every attempt with the blockers (holder, kind, `expires_at`) and the time
     waited, keeps renewing its own leases while it waits, and continues the moment the call
     succeeds. The wait has ONE deadline: 3 HOURS (10800 s) from the first busy answer of the pass;
     when it passes, `build.sh` releases its leases and exits non-zero with the last refusal

@@ -1,5 +1,5 @@
 # onedrive-backup — orchestrator event registry for Claude
-template_version: v1.7.103
+template_version: v1.7.104
 mode_aliases: {planning: [planning, plan], plan_todo_repair: [plan_todo_repair, plan-todo-repair, "исправление TODO после проверки плана"], analysis: [analysis, inspect], stupid_mode: [stupid_mode, stupid-mode, single-model, "Режим тупого"], no_logger_mode: [no_logger_mode, no-logger, "без логгера", "Режим без логгера"], prompt_development: [prompt_development, prompt-development, autonomy], refactoring: [refactoring, implement]}
 registry_contract:
   purpose: This complete startup registry selects files by event; it is not permission to read every path.
@@ -8,6 +8,13 @@ registry_contract:
     agent_reads: files passed by path to the assigned agent; the orchestrator MUST NOT open one
       unless the current event also lists that file under `orchestrator_reads`
   session_entry: {"first_event": "session_started", "first_project_operation": "project_checkpoint_get", "barrier": "before_task_intake_logger_sync_dispatch", "scope": "top_level_session_once", "resume_event": "session_resumed", "forbidden_before_checkpoint": ["memory_lookup", "broad_tool_or_server_discovery", "logger_open", "repo_investigation", "site_sync", "agent_dispatch"]}
+  startup_order:
+    - the auto-loaded entrypoint
+    - read roles/common.yaml
+    - read roles/triggers.yaml
+    - classify the event (session_started at a new session, session_resumed after compaction or takeover) and read its orchestrator_reads (ops/session-checkpoint.yaml)
+    - narrow discovery only of the endpoint that card names (`ai-formforge` copy 1, `project_checkpoint_get`) — loading the proxy call tool and, only when its schema is unknown, that one command's help; a failing generic help is answered by that server-targeted help, never by a wider search
+    - project_checkpoint_get
   selection:
     - at a new top-level session finish session_started FIRST; after compaction or takeover finish session_resumed FIRST; do not read other event manuals or act on task_intake, logger, synchronization or dispatch before the checkpoint barrier succeeds
     - match events from current session lifecycle FIRST, then the user's request, current mode latch, and returned agent evidence

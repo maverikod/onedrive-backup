@@ -1,6 +1,6 @@
 # onedrive-backup — session continuity in the production Plan Manager (Formforge)
 # EVENT-SELECTED OPERATION CARD. Only roles/triggers.yaml selects this file.
-template_version: v1.7.103
+template_version: v1.7.104
 purpose: A different model or provider must be able to continue without the previous conversation.
 authority:
   - This card is loaded only by the current session_started, session_resumed or before_session_end event; agent continuation then selects resume_saved_agents.
@@ -10,6 +10,8 @@ authority:
 service:
   target: production Plan Manager (Formforge) through MCP Proxy
   commands: [project_checkpoint_get, project_checkpoint_save]
+  endpoint: {server_id: ai-formforge, copy_number: 1, command: project_checkpoint_get, call: "MCP Proxy call_server(server_id='ai-formforge', copy_number=1, command='project_checkpoint_get', params={project_uuid})"}
+  discovery: Discovery is an action that comes only after the startup reads and the selection of this event; use the endpoint above directly. Only when its schema is unknown read help for exactly that command on that server; a failing generic help never widens into catalog or command search.
   project: the current PRODUCTION project UUID verified against the imported Plan Manager project registry; never assume iddev or a CAS DEV mirror UUID is the Plan Manager project UUID and never invent an id
   schema: Read current command help before use; checkpoint content is not a TODO or a local handoff file.
 record:
