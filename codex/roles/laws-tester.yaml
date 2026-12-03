@@ -274,8 +274,8 @@ laws:
     Run only changed or new named pipeline commands; the pipeline uses the client from the CURRENT
     PROJECT'S CODE — for a server with its own client (`client_package/`, `client/` or a paired
     client checkout), that client installed from source — and NEVER a PyPI-installed client, not
-    even the one this pass has just published; a client of ANOTHER fleet service is the last
-    published `<client>-dev` of `fleet_dev_dependencies`. NEVER run the full pipeline without
+    even the one this pass has just published; a client of ANOTHER fleet service is its
+    PRODUCTION `<client>`, the newest published on PyPI (`fleet_dev_dependencies`). NEVER run the full pipeline without
     explicit user permission for that run and target (`full_pipeline_user_permission`); it is
     optional and never a delivery or publication prerequisite. Once all affected named checks are
     GREEN and any explicitly authorized full run is GREEN, the same script publishes the already-built library package to PyPI — mandatorily, under
@@ -337,8 +337,8 @@ laws:
     for this transition. A RED or unfinished affected check, or a RED/in-flight explicitly authorized
     full run, blocks production. The model itself proceeds in this order: (a) inventory the current
     working branch and the actual branch/commit used by DEV; merge ALL content of BOTH sources into
-    `main`, preserving everything on it, and `main` is pushed — the production dependencies are derived by
-    `build.sh` (`pipeline_environment` (4)); (b) the authoritative checkout is switched to `main` — under file_access cas, whose authoritative checkout is the one the Code Analysis Server indexes, a SEPARATE production clone of `main` outside the CAS watch directory is used instead, because the indexed checkout never leaves the working branch (`cas_index_is_dev`); (c)
+    `main`, preserving everything on it, and `main` is pushed — the production dependencies are the same production-client
+    declarations (`pipeline_environment` (4)); (b) the authoritative checkout is switched to `main` — under file_access cas, whose authoritative checkout is the one the Code Analysis Server indexes, a SEPARATE production clone of `main` outside the CAS watch directory is used instead, because the indexed checkout never leaves the working branch (`cas_index_is_dev`); (c)
     `build.sh --dev no` runs there — PRODUCTION IS BUILT ONLY FROM THE BRANCH `main` (user,
     2026-11-25: "сборка прод только с ветки main. Т.е. сначала нужно слить локал или cas в main. И
     только после этого запускать build"): steps (a) and (b) come FIRST, done by the model itself,
@@ -434,7 +434,7 @@ laws:
     `dev` over), and an explicitly set value that contradicts the branch, or any other value, is
     refused before the first call. With
     `dev` every check and example tests through the DEV versions — the project's DEV installation,
-    the DEV servers and the `<client>-dev` packages of the fleet services it uses
+    the DEV servers of the fleet services it uses, reached through their PRODUCTION clients
     (`fleet_dev_dependencies`); with `prod` it tests the production installation through the production servers and clients,
     only after the production deploy of `build.sh --dev no`, which runs automatically after targeted
     DEV GREEN and both source branches are merged into main: by default the same
@@ -446,29 +446,32 @@ laws:
     and carrying no secret (certificates and keys stay outside git); the pipeline loads that file
     and the branch picks the `_DEV` or `_PROD` value in ONE module of the pipeline package. The file
     is the same on both branches, so a merge never changes the target. A hardcoded host, IP, port
-    or URL in a check, example or fixture is a DEFECT. (3) DEPENDENCIES ON THE WORKING BRANCH name the fleet clients by their DEV distributions, `<client>-dev`, at a version NOT LOWER than the one the pipeline tested
-    — except the client of a production-only service (`fleet_dev_dependencies`), declared on every branch
-    by its production name `<client> >= V` and kept unchanged by `build.sh --dev no` — so the
-    DEV environment holds no production copy of the same module; the pipeline verifies that the imported client is the `-dev` one (the production one for a
-    production-only service) at the tested version. (4) PRODUCTION
-    DEPENDENCIES ARE DERIVED BY `build.sh`: the merge into `main` carries the working branch's
-    `<client>-dev` declarations unchanged — nothing is edited or committed on `main` for them, so
-    `main` never diverges from the working branch. `build.sh --dev no` on `main` derives the
-    production dependency set itself: every `<client>-dev` becomes `<client> >= V`, V the version the DEV
-    pipeline tested, taken from the DEV pass's build record — the floor is never below the tested
-    version — and the build uses only that set; before any publication it verifies that no artefact
-    metadata names a `-dev` package. It REFUSES when a `-dev` client has no recorded tested version,
-    when no production package at or above that version is published, or when a `-dev` name would
-    survive into an artefact. A manual install from the `main` sources is not a production build:
-    production comes only from `build.sh`. A fleet dependency therefore goes to production before
-    the project that uses it.
+    or URL in a check, example or fixture is a DEFECT. (3) DEPENDENCIES NAME PRODUCTION CLIENTS ONLY (user,
+    2026-12-03: «в зависимости ВСЕГДА брался прод клиент. Дев — только внутри родительского
+    проекта»): on EVERY branch a fleet service's client is declared by its production name
+    `<client>`, never `<client>-dev`, at a version not lower than the production client the
+    pipeline tested. `<client>-dev` exists only inside the service's own project — its DEV pass
+    publishes it, its own pipeline uses its own code — and in any other project's declarations,
+    lock files, installs or images it is a DEFECT. The pipeline verifies that every imported foreign
+    client is the production `<client>` at the recorded version. (4) PRODUCTION USES THE SAME
+    DECLARATIONS: the merge into `main` carries the working branch's production-client
+    declarations unchanged — nothing is renamed, derived or committed on `main` for them, so `main`
+    never diverges from the working branch. `build.sh --dev no` builds with exactly those
+    declarations, installing the newest published production `<client>` that satisfies them. A
+    version number from a DEV line is NEVER a production floor: DEV and production version lines
+    are independent, and such a floor leaves every dependent project waiting for a production
+    release that never reaches it. Before any publication the build verifies that no artefact
+    metadata names a foreign `-dev` package and REFUSES when one survives. A manual install from
+    the `main` sources is not a production build: production comes only from `build.sh`. A
+    capability missing from a dependency's production client is never a wait: the affected named
+    check is RED and a bug is registered against that dependency.
     See `ops/testing.yaml` `pipeline_cli.environment` and `ops/delivery.yaml` `dev_prod.build`.
   fleet_dev_dependencies: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any development, build, test, named check, example,
     pipeline run or DEV installation that uses another service of the fleet, in every project]
     EVERY development is tested on DEV variants ONLY. When the project — a server, a library or
-    its examples — uses another fleet service, it uses ONLY that service's DEV client and DEV
-    server: the DEV installation's settings, the pipeline, the examples and every test point at the
+    its examples — uses another fleet service, it uses ONLY that service's DEV server, through
+    the service's PRODUCTION client: the DEV installation's settings, the pipeline, the examples and every test point at the
     service's DEV installation (its `-dev` network name, DEV port and DEV registration), never at
     its production endpoint, and a production endpoint is refused before the first call. A stopped DEV installation is no blocker:
     the run's ai-devlease lease starts it (`fleet_service_leases`); a DEV service that cannot be leased or reached makes the affected check RED and is reported as a
@@ -483,16 +486,14 @@ laws:
     full pipeline is a production full run: it runs ONLY on the user's explicit command, never
     automatically; after targeted GREEN the work may complete without a full run, recording it as not
     authorized. `lmrs` is never called directly at all: its models are reached ONLY through macsc
-    (`lmrs_only_through_macsc`). THE DEV CLIENT: in DEV mode check BOTH
-    sources — PyPI (the newest published `<client>-dev`) and the service's LOCAL project checkout
-    (`~/projects/tools/<checkout>`, its current branch, the version from its single version
-    source) — and INSTALL THE LAST PACKAGE PUBLISHED ON PyPI, the newest `<client>-dev`, never a
-    source install. When the local checkout carries a newer client version than the newest
-    published `<client>-dev`, that code has not been through its project's DEV pass and its DEV
-    server does not run it either: record the gap (project, local version and commit, published
-    version) in the check result and report it, and still install the published package. The
-    installed client, its version and the compared local version are recorded with the build and
-    the check results. The project's OWN client is never taken from PyPI — it is the one from the
+    (`lmrs_only_through_macsc`). THE CLIENT IS ALWAYS THE PRODUCTION ONE
+    (user, 2026-12-03): on every branch, in DEV and in production, another fleet service's client
+    is declared and installed ONLY as its production `<client>`, the newest published on PyPI —
+    never a `<client>-dev` and never a source install; `<client>-dev` is used ONLY inside the
+    service's own project. The installed client and its version are recorded with the build and
+    the check results. When the production client lacks a capability the work needs, the affected
+    check is RED and a bug is registered against the service; the project neither switches to
+    `<client>-dev` nor waits for a DEV version number. The project's OWN client is never taken from PyPI — it is the one from the
     project's own code (`single_build_and_publication_flow`). REGISTRATION OF THE WORK GOES TO
     PRODUCTION: tasks, TODOs, plans and steps, reports, bugs and their fixes in the Plan Manager,
     documents in the doc-store, the AI Logger exchange, and the Code Analysis Server with its
@@ -500,9 +501,9 @@ laws:
     `ai-formforge`, `doc-store-vvz`, `code-analysis-server-vvz`), never a `-dev` entry; only the
     traffic of the thing under test reaches DEV — the DEV variant is used ONLY to test new
     capabilities and to run pipelines. The production pass
-    (`build.sh --dev no`) is the one exception: it builds with the PRODUCTION `<client>` of every
-    fleet dependency at a version not lower than the one tested in DEV and its production checks
-    (`dev_prod_instances`) run against the PRODUCTION services. See `ops/delivery.yaml` `fleet_dev_dependencies`.
+    (`build.sh --dev no`) is the one exception, for SERVERS only: it builds with the same
+    production `<client>` declarations and its production checks (`dev_prod_instances`) run
+    against the PRODUCTION services. See `ops/delivery.yaml` `fleet_dev_dependencies`.
   fleet_service_leases: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any `build.sh` DEV pass of a service, any pipeline
     run, named check or example that uses a fleet DEV service, and any start, stop or restart of a

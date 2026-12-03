@@ -247,7 +247,8 @@ laws:
   two_site_sync: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: before the first agent unit of every block, and
     whenever the two sites must be brought together, in a project registered on the Code Analysis
-    Server] MANDATORY and without asking: the model performs this exchange itself, including the
+    Server] Under `variables.repo_sync: github_only` this exchange does NOT run (`github_only_sync`).
+    Otherwise MANDATORY and without asking: the model performs this exchange itself, including the
     GitHub push of both `cas` and `local`. This is one of two standing exceptions to "push and
     synchronisation only on the user's explicit command"; the other is the automatic dev_prod
     lifecycle and mandatory `post_production_cleanup` after EVERY production GREEN, including production-only projects (`deployment_block_lifecycle`), and it is the precondition of every CAS

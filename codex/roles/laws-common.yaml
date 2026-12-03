@@ -40,6 +40,7 @@ variables:
   local_branch: local     # working branch of the LOCAL site
   cas_branch: cas         # working branch of the SERVER site
   prod_branch: main       # PRODUCTION: delivered, verified state on both sites; never work in progress.
+  repo_sync: full         # full (default) | github_only — github_only: synchronization is ONLY commit + GitHub push from the leading `cas`; no local repository sync; see `github_only_sync`. Only the user sets it.
   verification: required
   project_kind: service   # service | library. A `service` owns a running service on the deploy host.
   step_isolation: strict  # strict | relaxed — how many sibling plan steps one launch may carry; see the `step_isolation` law. Only the user changes it.
@@ -81,7 +82,12 @@ laws:
     and relaunch/reattach eligible unfinished agents through current role/model events, retaining
     unit ids, bounded context, checklist and correction counters. Never replace that dispatch with
     in-session product work or status-only reporting; do not duplicate live jobs or resume explicitly
-    user-paused/cancelled units. See ops/session-checkpoint.yaml and ops/agent-resume.yaml.
+    user-paused/cancelled units. AFTER EVERY VERIFIED SAVE of before_session_end (user, 2026-12-03),
+    with no further command, the session owner commits all work, merges every branch and worktree
+    into the working branch when conflict-free (a conflict is aborted and recorded, never resolved),
+    removes EVERY linked worktree without force, synchronizes ALL project repositories (local,
+    GitHub, CAS) with ref/tree proof, then re-saves and reads back the checkpoint. See
+    ops/session-checkpoint.yaml (`after_save_integration`) and ops/agent-resume.yaml.
   role_and_trigger_compliance: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every action in the assigned stage] Role limits and central events BIND. MUST: use only
     the concrete cards already selected for the current event and stay inside the constraints of
@@ -258,6 +264,24 @@ laws:
     and Git target the server through MCP Proxy, using ONLY the commands admitted by
     `ops/cas-tools.yaml`, and the editing tools of the local site are NOT used. NEVER fall back
     to local project tools when the server path is unavailable — stop and escalate.
+  github_only_sync: >-
+    [active when variables.repo_sync=github_only] (user, 2026-12-03: «режим, в котором по
+    правилам идут только коммиты и пуш на гитхаб. Синхронизации с локальными репо нет».) The work
+    site is the registered CAS project and its branch `cas` (`variables.cas_branch`) is the LEADING
+    branch; the profile is `cas_mode`. EVERY rule that demands a synchronization, an exchange, a
+    two-site merge or a sync of all project repositories — `two_site_sync`,
+    `branch_sync_before_local_work`, `branch_sync_after_every_step`, `deployment_block_lifecycle`,
+    `ops/delivery.yaml` `post_production_cleanup` and `ops/session-checkpoint.yaml`
+    `after_save_integration` — is reduced to exactly two actions in the server repository through
+    the CAS git commands: COMMIT the work and PUSH the branches it changed (`cas`, and `main` after a
+    production merge) to GitHub without force, then prove that each GitHub ref equals the server
+    commit. Branch and worktree merges into `cas` and the production merge into `main` happen in
+    the server repository as those rules require; only their synchronization step changes. There
+    is NO synchronization with any local repository: no fetch, pull, merge, push or overwrite into
+    or out of a local checkout; `local` is not an integration or exchange branch; a local checkout
+    is neither a source nor a target, and its divergence is neither a blocker nor a finding to
+    repair. `cas_search_first` needs no exchange because the work happens on the indexed server.
+    Only the user changes `repo_sync`.
   no_assumption_policy: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every claim you are about to make] NEVER claim behaviour, architecture intent, or
     test status without repository evidence.
