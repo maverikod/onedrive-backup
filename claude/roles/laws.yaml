@@ -37,6 +37,7 @@ variables:
   local_branch: local     # working branch of the LOCAL site
   cas_branch: cas         # working branch of the SERVER site
   prod_branch: main       # PRODUCTION: delivered, verified state on both sites; never work in progress.
+  dev_environment: available  # available (default) | none — none: NO DEV at all, every check targets production; see `no_dev_environment`. Only the user sets it.
   repo_sync: full         # full (default) | github_only — github_only: synchronization is ONLY commit + GitHub push from the leading `cas`; no local repository sync; see `github_only_sync`. Only the user sets it.
   verification: required
   project_kind: service   # service | library. A `service` owns a running service on the deploy host.
@@ -80,8 +81,10 @@ laws:
     unit ids, bounded context, checklist and correction counters. Never replace that dispatch with
     in-session product work or status-only reporting; do not duplicate live jobs or resume explicitly
     user-paused/cancelled units. AFTER EVERY VERIFIED SAVE of before_session_end (user, 2026-12-03),
-    with no further command, the session owner commits all work, merges every branch and worktree
-    into the working branch when conflict-free (a conflict is aborted and recorded, never resolved),
+    with no further command, the session owner commits all work, merges ALL branches and worktrees
+    into the working branch, finished or not (user, 2026-12-03: «сливать все»; a resolvable conflict
+    of finished work is resolved and merged; a conflicting branch of an UNFINISHED task, or a conflict
+    that needs an owner decision, is aborted and recorded),
     removes EVERY linked worktree without force, synchronizes ALL project repositories (local,
     GitHub, CAS) with ref/tree proof, then re-saves and reads back the checkpoint. See
     ops/session-checkpoint.yaml (`after_save_integration`) and ops/agent-resume.yaml.
@@ -580,6 +583,21 @@ laws:
     and Git target the server through MCP Proxy, using ONLY the commands admitted by
     `ops/cas-tools.yaml`, and the editing tools of the local site are NOT used. NEVER fall back
     to local project tools when the server path is unavailable — stop and escalate.
+  no_dev_environment: >-
+    [active when variables.dev_environment=none] (user, 2026-12-03: «Для эмпирики и ассистента дев
+    не действует» — совсем без DEV.) The project has NO DEV at all: no DEV installation, no
+    `build.sh --dev yes` pass, no `-dev` artefact, no DEV database and no ai-devlease lease;
+    `dev_prod` is `false`, and a service with this setting is also a production-only service.
+    EVERY check, example and pipeline run — against the project's own server and against every
+    fleet service it uses — targets PRODUCTION through production servers and production clients:
+    `PIPELINE_ENV` is `prod` on every branch, `<NAME>_URL_DEV` equals `<NAME>_URL_PROD` in
+    `pipeline/endpoints.env`, and no `-dev` endpoint, `iddev` or `<client>-dev` appears. This is the
+    named exception to `fleet_dev_dependencies`, `pipeline_environment` and `fleet_service_leases`
+    for THIS project only; it is not a production fallback and is never reported as one. Because
+    every run reaches production, the affected named checks remain the acceptance, the full
+    pipeline runs ONLY on the user's explicit command, and a check never writes test data into
+    another project's production service beyond what its documented API intends. Only the user
+    changes `dev_environment`.
   github_only_sync: >-
     [active when variables.repo_sync=github_only] (user, 2026-12-03: «режим, в котором по
     правилам идут только коммиты и пуш на гитхаб. Синхронизации с локальными репо нет».) The work
@@ -1168,7 +1186,7 @@ laws:
     its production endpoint, and a production endpoint is refused before the first call. A stopped DEV installation is no blocker:
     the run's ai-devlease lease starts it (`fleet_service_leases`); a DEV service that cannot be leased or reached makes the affected check RED and is reported as a
     blocker with evidence; it never falls back to production. PRODUCTION-ONLY SERVICES are the one
-    exception: a fleet service the registry marks `production_only` — today `lmrs`, `onedrive-backup` and `ai-devlease` — has NO
+    exception: a fleet service the registry marks `production_only` — today `lmrs`, `onedrive-backup`, `ai-devlease` and `science-assistant` — has NO
     DEV installation and NO `<client>-dev`; it runs and is changed ONLY in production. Every
     project — its DEV installation, pipeline, examples and tests included — uses such a service
     ONLY through its PRODUCTION server and its production client `<client>` (the newest published
@@ -1195,7 +1213,8 @@ laws:
     capabilities and to run pipelines. The production pass
     (`build.sh --dev no`) is the one exception, for SERVERS only: it builds with the same
     production `<client>` declarations and its production checks (`dev_prod_instances`) run
-    against the PRODUCTION services. See `ops/delivery.yaml` `fleet_dev_dependencies`.
+    against the PRODUCTION services. A project with `dev_environment: none` uses PRODUCTION servers
+    for every check (`no_dev_environment`). See `ops/delivery.yaml` `fleet_dev_dependencies`.
   lmrs_only_through_macsc: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any code, setting, dependency, check, example,
     pipeline, script, agent tool call or manual command that would reach the lmrs model server,
@@ -1277,7 +1296,8 @@ laws:
     `mcp-proxy`) take no lease; the production pass proves its deployed service directly —
     registration in the MCP Proxy, `health` by its production proxy id, version equal to the
     build — and a failure makes it exit non-zero. The production-only services `lmrs`,
-    `onedrive-backup` and `ai-devlease` are not served by ai-devlease and are never leased (lmrs is
+    `onedrive-backup`, `ai-devlease` and `science-assistant` and every project with
+    `dev_environment: none` (`no_dev_environment`) are not served by ai-devlease and are never leased (lmrs is
     reached only through macsc, `lmrs_only_through_macsc`); their own `build.sh` proves its
     production deploy directly the same way, and the ai-devlease pipeline never leases ai-devlease
     itself. A library deploys nothing, but its examples that call fleet DEV services lease them

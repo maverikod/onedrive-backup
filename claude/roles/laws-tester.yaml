@@ -477,7 +477,7 @@ laws:
     its production endpoint, and a production endpoint is refused before the first call. A stopped DEV installation is no blocker:
     the run's ai-devlease lease starts it (`fleet_service_leases`); a DEV service that cannot be leased or reached makes the affected check RED and is reported as a
     blocker with evidence; it never falls back to production. PRODUCTION-ONLY SERVICES are the one
-    exception: a fleet service the registry marks `production_only` — today `lmrs`, `onedrive-backup` and `ai-devlease` — has NO
+    exception: a fleet service the registry marks `production_only` — today `lmrs`, `onedrive-backup`, `ai-devlease` and `science-assistant` — has NO
     DEV installation and NO `<client>-dev`; it runs and is changed ONLY in production. Every
     project — its DEV installation, pipeline, examples and tests included — uses such a service
     ONLY through its PRODUCTION server and its production client `<client>` (the newest published
@@ -504,7 +504,8 @@ laws:
     capabilities and to run pipelines. The production pass
     (`build.sh --dev no`) is the one exception, for SERVERS only: it builds with the same
     production `<client>` declarations and its production checks (`dev_prod_instances`) run
-    against the PRODUCTION services. See `ops/delivery.yaml` `fleet_dev_dependencies`.
+    against the PRODUCTION services. A project with `dev_environment: none` uses PRODUCTION servers
+    for every check (`no_dev_environment`). See `ops/delivery.yaml` `fleet_dev_dependencies`.
   fleet_service_leases: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any `build.sh` DEV pass of a service, any pipeline
     run, named check or example that uses a fleet DEV service, and any start, stop or restart of a
@@ -566,7 +567,8 @@ laws:
     `mcp-proxy`) take no lease; the production pass proves its deployed service directly —
     registration in the MCP Proxy, `health` by its production proxy id, version equal to the
     build — and a failure makes it exit non-zero. The production-only services `lmrs`,
-    `onedrive-backup` and `ai-devlease` are not served by ai-devlease and are never leased (lmrs is
+    `onedrive-backup`, `ai-devlease` and `science-assistant` and every project with
+    `dev_environment: none` (`no_dev_environment`) are not served by ai-devlease and are never leased (lmrs is
     reached only through macsc, `lmrs_only_through_macsc`); their own `build.sh` proves its
     production deploy directly the same way, and the ai-devlease pipeline never leases ai-devlease
     itself. A library deploys nothing, but its examples that call fleet DEV services lease them
