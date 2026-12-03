@@ -34,6 +34,7 @@ roles:
     - todo_tree_work
     - server_branches_are_mirrors
     - github_only_sync
+    - no_dev_environment
     - branch_sync_before_local_work
     - branch_sync_after_every_step
     - no_assumption_policy

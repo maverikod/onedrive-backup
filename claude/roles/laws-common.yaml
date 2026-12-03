@@ -40,6 +40,7 @@ variables:
   local_branch: local     # working branch of the LOCAL site
   cas_branch: cas         # working branch of the SERVER site
   prod_branch: main       # PRODUCTION: delivered, verified state on both sites; never work in progress.
+  dev_environment: available  # available (default) | none — none: NO DEV at all, every check targets production; see `no_dev_environment`. Only the user sets it.
   repo_sync: full         # full (default) | github_only — github_only: synchronization is ONLY commit + GitHub push from the leading `cas`; no local repository sync; see `github_only_sync`. Only the user sets it.
   verification: required
   project_kind: service   # service | library. A `service` owns a running service on the deploy host.
@@ -83,8 +84,10 @@ laws:
     unit ids, bounded context, checklist and correction counters. Never replace that dispatch with
     in-session product work or status-only reporting; do not duplicate live jobs or resume explicitly
     user-paused/cancelled units. AFTER EVERY VERIFIED SAVE of before_session_end (user, 2026-12-03),
-    with no further command, the session owner commits all work, merges every branch and worktree
-    into the working branch when conflict-free (a conflict is aborted and recorded, never resolved),
+    with no further command, the session owner commits all work, merges ALL branches and worktrees
+    into the working branch, finished or not (user, 2026-12-03: «сливать все»; a resolvable conflict
+    of finished work is resolved and merged; a conflicting branch of an UNFINISHED task, or a conflict
+    that needs an owner decision, is aborted and recorded),
     removes EVERY linked worktree without force, synchronizes ALL project repositories (local,
     GitHub, CAS) with ref/tree proof, then re-saves and reads back the checkpoint. See
     ops/session-checkpoint.yaml (`after_save_integration`) and ops/agent-resume.yaml.
@@ -264,6 +267,21 @@ laws:
     and Git target the server through MCP Proxy, using ONLY the commands admitted by
     `ops/cas-tools.yaml`, and the editing tools of the local site are NOT used. NEVER fall back
     to local project tools when the server path is unavailable — stop and escalate.
+  no_dev_environment: >-
+    [active when variables.dev_environment=none] (user, 2026-12-03: «Для эмпирики и ассистента дев
+    не действует» — совсем без DEV.) The project has NO DEV at all: no DEV installation, no
+    `build.sh --dev yes` pass, no `-dev` artefact, no DEV database and no ai-devlease lease;
+    `dev_prod` is `false`, and a service with this setting is also a production-only service.
+    EVERY check, example and pipeline run — against the project's own server and against every
+    fleet service it uses — targets PRODUCTION through production servers and production clients:
+    `PIPELINE_ENV` is `prod` on every branch, `<NAME>_URL_DEV` equals `<NAME>_URL_PROD` in
+    `pipeline/endpoints.env`, and no `-dev` endpoint, `iddev` or `<client>-dev` appears. This is the
+    named exception to `fleet_dev_dependencies`, `pipeline_environment` and `fleet_service_leases`
+    for THIS project only; it is not a production fallback and is never reported as one. Because
+    every run reaches production, the affected named checks remain the acceptance, the full
+    pipeline runs ONLY on the user's explicit command, and a check never writes test data into
+    another project's production service beyond what its documented API intends. Only the user
+    changes `dev_environment`.
   github_only_sync: >-
     [active when variables.repo_sync=github_only] (user, 2026-12-03: «режим, в котором по
     правилам идут только коммиты и пуш на гитхаб. Синхронизации с локальными репо нет».) The work
