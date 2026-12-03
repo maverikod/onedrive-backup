@@ -7,7 +7,7 @@
 # read from fresh command-specific `help` is unavailable, and inventing a command name is a
 # defect, not an attempt.
 
-template_version: v1.7.104
+template_version: v1.7.105
 
 purpose: >-
   The Code Analysis Server is the authoritative surface for the registered server-side project:
@@ -360,6 +360,7 @@ blocks:
   two_site_sync:
     law: laws.two_site_sync
     applies_after_event_selection: before the first agent unit of every block, and whenever the two sites must be brought together
+    github_only: "under `variables.repo_sync: github_only` this block does not run: only commit and GitHub push from the server's leading `cas` (`laws.github_only_sync`)"
     verification: >-
       `git_fetch`, `git_branch_checkout` and `git_merge` with `ff_only` were exercised live;
       `git_merge` without `ff_only`, `git_push` and `git_reset` are help-only until the first real
