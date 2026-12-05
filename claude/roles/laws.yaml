@@ -906,17 +906,14 @@ laws:
     retries its version. Image tag, Debian installation package, responding server and client
     package metadata carry the same version. One build pass builds the image and pushes it to
     Docker Hub, builds the Debian package, then builds the current client and publishes it to
-    PyPI, in that order — the Docker Hub push and the client publication UNCONDITIONALLY and
-    MANDATORILY on every pass: no switch, condition or question ever skips the ATTEMPT. The one
-    publication flag is `dontpubpypi` (environment variable or build-settings key, boolean); it
-    only makes a FAILED attempt non-fatal: with it set, build.sh still attempts the PyPI
-    publication, reports and records a failure with its exact error, and continues the build
-    instead of aborting; without it a failed publication stops the pass. `dontpubpypi` never
-    affects the Docker Hub push, and a flag that skips an attempt (`SKIP_PUSH`, `SKIP_PYPI`,
-    `SKIP_UPLOAD`, `--skip-push`, or `dontpubpypi` used to skip) is a DEFECT. A failed publication
-    still leaves the work undelivered (`pypi_publication_scope`). A library with no Docker
+    PyPI, in that order. Both publications are mandatory in the same build pass. A failed image
+    push or client upload stops the pass with a non-zero exit and leaves the work undelivered
+    (`pypi_publication_scope`). Report and record the exact error. No flag, environment variable,
+    or build setting may skip either publication or make its failure non-fatal. Registry version
+    lookup failures stop the pass before any build or publication. A library with no Docker
     image builds its PyPI artifact in the same single-script discipline and publishes it after the
-    affected named example checks are GREEN (a client library on every pass). Deploy and install a service
+    affected named example checks are GREEN. A client library publishes on every pass and a
+    failed client upload also stops its pass with a non-zero exit. Deploy and install a service
     candidate on `root@192.168.254.26` as part of debugging and acceptance. While `variables.dev_prod` is
     `true`, `build.sh` takes `--dev yes|no` with `yes` by default: the default DEV pass is this build
     pass with every uploaded artefact suffixed `-dev` (image tag `<version>-dev`, client `<client>-dev`)
@@ -965,8 +962,10 @@ laws:
     resolve conflicts preserving every accepted change, and prove all recorded source commits
     are ancestors of its integrated HEAD. A report, patch-equivalence claim or worktree snapshot
     is not ancestry. Build.sh must refuse a missing source commit or incomplete block inventory.
-    Build/deploy that exact integrated candidate, then run only the affected named DEV checks.
-    Before any subsequent DEV build repeat this integration gate for newly changed block state.
+    On the integrated working branch, complete `fleet_dev_dependencies.before_dev_build` from
+    `ops/delivery.yaml` and include any dependency and code updates in the final candidate.
+    Build/deploy that candidate, then run only the affected named DEV checks.
+    Repeat the integration and dependency checks before any subsequent DEV build.
     AFTER ALL those checks are GREEN, integrate any remaining accepted block commits; if this
     changes the tested candidate, rebuild DEV and run the affected named checks before proceeding.
     Remove the block's merged clean worktrees only after both ancestry and DEV GREEN are proven;
@@ -1178,7 +1177,14 @@ laws:
     See `ops/testing.yaml` `pipeline_cli.environment` and `ops/delivery.yaml` `dev_prod.build`.
   fleet_dev_dependencies: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any development, build, test, named check, example,
-    pipeline run or DEV installation that uses another service of the fleet, in every project]
+    pipeline run or DEV installation that uses another service of the fleet, or before any DEV
+    build of a project using fleet clients or adapter libraries]
+    Before EVERY DEV build, including correction builds, check the published updates to all
+    fleet clients and adapter libraries the integrated project uses. If updates exist, analyse
+    their changes and compatibility before installing them. Update the packages in the project's
+    environments and dependency definitions used by the build and checks, and adapt affected code
+    where the dependency changes require it. Build and run the affected named DEV checks with
+    the reviewed versions. See `ops/delivery.yaml` `fleet_dev_dependencies.before_dev_build`.
     EVERY development is tested on DEV variants ONLY. When the project — a server, a library or
     its examples — uses another fleet service, it uses ONLY that service's DEV server, through
     the service's PRODUCTION client: the DEV installation's settings, the pipeline, the examples and every test point at the
