@@ -76,26 +76,28 @@ build_and_publication:
     production_branch_gate: "user, 2026-11-25: \"сборка прод только с ветки main. Т.е. сначала нужно слить локал или cas в main. И только после этого запускать build\" — PRODUCTION IS BUILT ONLY FROM `main`: the model FIRST merges ALL current-working and actual DEV-source commits from `local`/`cas` into `main`, pushes `main` and switches to `main`, and only then starts `build.sh --dev no`; build.sh never merges, switches or pushes a branch and, before anything is built, REFUSES with an exact error when the current branch is not `main` (detached HEAD included), the tree is dirty, local `main` differs from `origin/main`, or `main` does not contain BOTH the recorded current-working-branch commit AND the actual DEV source commit; a production build from any other branch is a DEFECT"
     local_ide: the model invokes it on the local branch after the human has applied the patch
     reject: ["linked git worktree except an explicitly project-authorized DEV build; production never from a worktree", detached HEAD, wrong branch, stale mirror, another script or manual artifact build]
+  dev_dependency_preflight: Before invoking a DEV build, complete `fleet_dev_dependencies.before_dev_build`.
   dev_prod: "with dev_prod true the default build.sh --dev yes builds, publishes and deploys DEV. Targeted DEV GREEN immediately starts the AUTOMATIC production pass from main after merging ALL current-branch and actual DEV-source content; no separate command. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
   version:
     rule: "take the previous version in the publication line being built (DEV or production) plus exactly 1, with no gaps in that line"
     identity: image tag, Debian Version, server response and client wheel/sdist metadata use the exact same version string
     retry: every pass that uploads anything (Docker Hub image, PyPI client) takes the next version by exactly 1, because neither registry takes a version twice — a fix after RED is the next candidate; only a pass that failed before any upload retries its version; published versions have no gaps
     dev_prod: "DEV and production have independent numeric version lines. DEV artifacts carry -dev and its bare version. Production takes its own V supplied at build time: next unused production version, checked against production Docker Hub/PyPI. All production artifacts/server/client report V; DEV line unchanged; never force V to equal DEV."
-    preflight: check the working branch, previous version, target tag and package metadata before any build or publication
+    preflight: "Check the working branch, previous version, target tag and package metadata before any build or publication. Registry version lookup failures stop the pass before any build or publication."
   one_build_pass:
     image_project:
       - build the Docker image from the authoritative working branch at the selected version
-      - push that exact image and tag to Docker Hub — unconditionally and mandatorily on every pass; a failed push stops the pass
+      - push that exact image and tag to Docker Hub — unconditionally and mandatorily on every pass; a failed push stops the pass with a non-zero exit
       - build the Debian installation package with that same version; a failed package build stops the pass
-      - build the current project client wheel and sdist with the same version and publish them to PyPI — unconditionally and mandatorily on every pass; a failed upload stops the pass, unless `dontpubpypi` is set (`publication_flag`)
+      - build the current project client wheel and sdist with the same version and publish them to PyPI — unconditionally and mandatorily on every pass; a failed client upload stops the pass with a non-zero exit
     no_image_project:
-      - build the current project's wheel and sdist once at the selected version; a client package is published to PyPI in this pass unconditionally, any other library waits for publish_gate
+      - build the current project's wheel and sdist once at the selected version; a client package is published to PyPI in this pass unconditionally, a failed client upload stops the pass with a non-zero exit. Any other library waits for publish_gate
     invariants:
       - one invocation of build.sh performs the applicable build steps in order with no switch that skips a step and no manual substitution
+      - No flag, environment variable, or build setting may skip either publication or make its failure non-fatal
+      - Report and record the exact error when a push or upload fails
       - record exact source branch and commit or working-tree digest, version, image digest, package hashes and exit status
       - "no linked-worktree artifact may be deployed/published except an explicitly project-authorized DEV build with exact source branch/commit recorded; production is always built from the authoritative main checkout or production clone"
-  publication_flag: "`dontpubpypi` (environment variable or build-settings key, boolean) is the ONE publication flag and NEVER skips the attempt: with it set, the PyPI publication is still attempted, a failure is reported with its exact error and recorded in the build record, and the build continues instead of aborting; without it a failed publication stops the pass; it never affects the Docker Hub push; a flag that skips an attempt (`SKIP_PUSH`, `SKIP_PYPI`, `SKIP_UPLOAD`, `--skip-push`, or `dontpubpypi` used to skip) is a DEFECT; a failed publication still leaves the work undelivered (`laws.single_build_and_publication_flow`)"
   candidate_check:
     - for an image project, deploy the pushed image and install its Debian package on `root@192.168.254.26` (the DEV installation, deployed by the same `build.sh` invocation, while `dev_prod` is true); bring it up and prove registration, health by proxy id and version through ai-devlease (`fleet_service_leases` — `acquire` -> `deploy_start` -> deploy -> `register_service` -> `deploy_finish` -> `release`), and directly in the production pass; any failure exits build.sh non-zero
     - deployment to `root@192.168.254.26` is part of debugging and acceptance for a service, not a production release
@@ -177,8 +179,10 @@ dev_prod:
       refs/commits and private/dirty state. Preserve private and unrelated work. Commit accepted
       changes on their owning branches, merge ALL into the mode-selected working branch (local
       or cas), resolve conflicts, prove every included source commit is an ancestor of integrated
-      HEAD, then build/deploy that exact candidate. Repeat before EVERY DEV build, including a
-      correction build. Refuse an incomplete inventory or missing source commit.
+      HEAD, then complete `fleet_dev_dependencies.before_dev_build` on the integrated working
+      branch. Include any dependency and code updates in the final candidate before building it.
+      Repeat before EVERY DEV build, including a correction build. Refuse an incomplete
+      inventory or missing source commit.
     dev_green: >-
       All affected named checks for the complete block must be GREEN on that integrated deployed
       candidate. Integrate remaining accepted block commits; if they change the candidate, rebuild
@@ -249,7 +253,12 @@ dev_prod:
 
 fleet_dev_dependencies:
   law: laws.fleet_dev_dependencies
-  applies_after_event_selection: any development, build, test, named check, example, pipeline run or DEV installation that uses another fleet service, in every project
+  applies_after_event_selection: any development, build, test, named check, example, pipeline run or DEV installation that uses another fleet service, or before any DEV build of a project using fleet clients or adapter libraries
+  before_dev_build:
+    - Before EVERY DEV build, including a retry or correction, inventory the fleet client packages and adapter libraries the integrated project actually uses in its runtime, build and affected checks. Compare the installed or resolved versions with the latest published versions in the package index. For another fleet service use its published production client distribution.
+    - If updates are available, review the changes between the current and target versions using release notes or source diffs. Determine the impact on the APIs, behaviour and dependency constraints the project uses. If all packages are current, proceed with the build.
+    - Install the reviewed updates in the relevant project environments and update the project's dependency declarations and existing locks or constraints as needed so the DEV candidate and its checks use those versions. Adapt affected project code where the dependency changes require it.
+    - Record the checked packages, current and target versions, and any compatibility changes. Build and deploy the resulting candidate and run the affected named DEV checks, including those affected by dependency changes.
   rule: every development is tested on DEV servers only; another fleet service is used through its DEV server and ONLY its PRODUCTION client; `<client>-dev` is used only inside the service's own project
   server: "DEV settings, pipeline, examples and tests point at the service's DEV installation (`-dev` network name, DEV port, DEV registration); a production endpoint is refused before the first call; a stopped DEV installation is started by the run's ai-devlease lease (`fleet_service_leases`); a DEV service that cannot be leased or reached = RED blocker, never a production fallback"
   client:

@@ -374,8 +374,10 @@ laws:
     resolve conflicts preserving every accepted change, and prove all recorded source commits
     are ancestors of its integrated HEAD. A report, patch-equivalence claim or worktree snapshot
     is not ancestry. Build.sh must refuse a missing source commit or incomplete block inventory.
-    Build/deploy that exact integrated candidate, then run only the affected named DEV checks.
-    Before any subsequent DEV build repeat this integration gate for newly changed block state.
+    On the integrated working branch, complete `fleet_dev_dependencies.before_dev_build` from
+    `ops/delivery.yaml` and include any dependency and code updates in the final candidate.
+    Build/deploy that candidate, then run only the affected named DEV checks.
+    Repeat the integration and dependency checks before any subsequent DEV build.
     AFTER ALL those checks are GREEN, integrate any remaining accepted block commits; if this
     changes the tested candidate, rebuild DEV and run the affected named checks before proceeding.
     Remove the block's merged clean worktrees only after both ancestry and DEV GREEN are proven;
