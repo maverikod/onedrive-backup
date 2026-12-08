@@ -1,6 +1,6 @@
 # onedrive-backup — session continuity in the production Plan Manager (Formforge)
 # EVENT-SELECTED OPERATION CARD. Only roles/triggers.yaml selects this file.
-template_version: v1.7.111
+template_version: v1.7.112
 purpose: A different model or provider must be able to continue without the previous conversation.
 authority:
   - This card is loaded only by the current session_started, session_resumed or before_session_end event; agent continuation then selects resume_saved_agents.
