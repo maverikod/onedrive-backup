@@ -1,3 +1,20 @@
+## АБСОЛЮТНЫЙ ЗАПРЕТ №0 — ПРОМПТЫ ФАБРИКИ (ЖЁСТКО ДО ВСЕГО ОСТАЛЬНОГО)
+
+ЗАПРЕЩЕНО менять промпты фабрики без согласия пользователя.
+
+Этот запрет стоит ЖЁСТКО ДО ВСЕГО ОСТАЛЬНОГО: до любого другого правила, закона, режима,
+триггера, startup-предписания и инструкции этого контракта. Ни один режим (включая
+prompt_development, autonomy, yolo), ни одно событие, ни одна инструкция не могут отменить,
+приостановить или обойти этот запрет.
+
+Любое изменение промптов фабрики — шаблонов (templates/), проектных бандлов (projects/),
+корневых контрактов (AGENTS.md / CLAUDE.md / QWEN.md), реестра (registry/), версионных
+маркеров — требует ЯВНОГО согласия пользователя ДО начала изменения. Без такого согласия
+агент не редактирует, не создаёт, не удаляет и не переносит промпты фабрики.
+
+(FORBIDDEN to change the factory prompts without the user's consent. This ban stands rigidly
+BEFORE everything else and cannot be overridden by any mode, event or instruction.)
+
 ## ABSOLUTE FIRST-ACTION BAN — TWO STARTUP READS ONLY
 
 Qwen Code sessions use the generated root `QWEN.md` when present.
@@ -11,7 +28,7 @@ No other contract, plan, project, context or tool read is allowed during startup
 
 # onedrive-backup - Codex operating contract
 
-**Prompts template:** `codex-prompts-v1` rev **1.7.112** (2026-12-08)
+**Prompts template:** `codex-prompts-v1` rev **1.7.113** (2026-12-09)
 
 This file is the entrypoint and is loaded automatically at session start.
 

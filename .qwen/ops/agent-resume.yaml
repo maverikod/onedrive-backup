@@ -1,6 +1,6 @@
 # onedrive-backup — durable agent continuation across session boundaries
 # EVENT-SELECTED OPERATION CARD. Only roles/triggers.yaml selects this file.
-template_version: v1.7.112
+template_version: v1.7.113
 purpose: The session owner saves enough to relaunch unfinished agents; a new orchestrator resumes through agents, never by doing their product work itself.
 resume_contract:
   auto_dispatch: true
