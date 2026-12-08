@@ -1,5 +1,7 @@
 ## ABSOLUTE FIRST-ACTION BAN — TWO STARTUP READS ONLY
 
+Qwen Code sessions use the generated root `QWEN.md` when present.
+
 After this file is auto-loaded, the orchestrator may do NOTHING except read, in order:
 
 1. `claude/roles/common.yaml`
@@ -9,7 +11,7 @@ No other contract, plan, project, context or tool read is allowed during startup
 
 # onedrive-backup - Claude operating contract
 
-**Prompts template:** `claude-prompts-v1` rev **1.7.110** (2026-12-05)
+**Prompts template:** `claude-prompts-v1` rev **1.7.111** (2026-12-07)
 
 This file is the entrypoint and is loaded automatically at session start.
 

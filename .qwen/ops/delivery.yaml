@@ -1,0 +1,316 @@
+# onedrive-backup — delivery card for Qwen
+# EVENT-SELECTED OPERATION CARD. Only `roles/triggers.yaml` selects this file.
+# Every `applies_after_event_selection` condition constrains an already selected card and grants no read.
+
+external_contour_first:
+  law: laws.external_contour_first
+  principle: >-
+    Receive the task from the user or the plan, complete the project-anchored matrix TODO and one
+    mutable normative candidate, pass its semantic gate, obtain the user's explicit freeze
+    authorization, freeze that exact revision, materialize its executable snapshot, create the empty validated contour and runnable skeleton,
+    then build the complete client or library examples and the single pipeline on top of them.
+    Product logic starts only after that sequence. The pipeline, not an agent review, accepts it.
+  service:
+    order:
+      - "1 TASK: take the requested scope directly from the user or from the active plan"
+      - "2 MATRIX, SEMANTIC GATE, USER FREEZE: complete the anchored TODO; incorporate it into one mutable normative candidate; batch corrections to semantic GREEN; present its exact identity; freeze once only after explicit user authorization"
+      - "3 SKELETON: materialize pipeline/matrix.yaml, then create the empty API or command schema and a runnable server skeleton; enforce planned parameter validation but implement no product logic"
+      - "4 CLIENT: implement one complete typed client method per contour item plus a bounded raw-parameter validation invocation for negative cases; all transport, TLS, authentication, retry and correlation stay inside the client"
+      - "5 PIPELINE: load the frozen matrix snapshot and wrap the client with one named check per contour item that executes every derived focused case and asserts its result/error contract and side effects; the pipeline never builds a URL or wire message"
+      - "6 IMPLEMENT: write one bounded group of related capabilities and code files, run build.sh, deploy/install it on the test server (while `dev_prod` is true the default `--dev yes` pass deploys the DEV installation itself), and run only its mapped named checks; RED returns the entire still-red group to diagnosis and correction, GREEN opens the next group"
+      - "7 ACCEPT: after the whole requested contour is targeted-GREEN, perform automatic production if dev_prod is true. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  library:
+    order:
+      - "1 TASK: take the requested scope directly from the user or from the active plan"
+      - "2 MATRIX, SEMANTIC GATE, USER FREEZE: complete the anchored TODO; incorporate it into one mutable normative candidate; batch corrections to semantic GREEN; present its exact identity; freeze once only after explicit user authorization"
+      - "3 SKELETON: materialize pipeline/matrix.yaml, then create empty public constructors, functions and methods plus runnable example/testing-script skeletons; enforce planned parameter validation but implement no product logic"
+      - "4 TEST SURFACE: complete the examples or testing script from the frozen contour; an example starts any server it needs from the library's own example application"
+      - "5 PIPELINE: load the frozen matrix snapshot and wrap the examples or testing script with one named check per public callable that executes every derived focused case and asserts its result/error contract and side effects"
+      - "6 IMPLEMENT: write one bounded group of related capabilities and code files, run build.sh, and run only its mapped named example checks over the built candidate — nothing is deployed to a server; RED returns the entire still-red group to diagnosis and correction, GREEN opens the next group"
+      - "7 ACCEPT: after the whole requested contour is targeted-GREEN, publish the tested package to PyPI (mandatory). A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  rules:
+    - the immutable checklist covers the whole requested error block or code-file/capability group; a group of one is allowed but is not the default decomposition
+    - the project-anchored matrix TODO includes parameter cells, relations and result contracts for every derived case; the candidate is semantically GREEN and explicitly user-authorized before its single freeze and any repository implementation step
+    - the matrix snapshot, empty validated contour, runnable skeleton, complete client or testing script, and matrix-driven pipeline exist before product logic
+    - a changed command, callable, parameter or constraint goes through `laws.external_surface_change_requires_matrix_revision` — editable successor, HRS options, MRS, concepts and matrix, then explicit user permission before the freeze; the repository snapshot is never the source of truth
+    - every substantive unit is assigned to a Qwen agent with the complete immutable checklist
+    - local and unit checks are diagnostic; acceptance comes from the named check against the real service or runnable example
+    - no model review runs before pipeline RED; after RED a corrective Qwen executor is chosen per `laws.cheapest_capable_model`
+    - do not add a second runner, verifier ladder, branch-attestation loop, or narrative acceptance layer
+
+external_api_change:
+  law: laws.external_api_change_pipeline_first
+  applies_after_event_selection: any change to an existing external service API or public library API
+  order:
+    - "when no governing plan covers an existing changed surface, use the explicit user owner_approval record of laws.external_surface_change_requires_matrix_revision in the matrix TODO instead of successor/HRS/MRS/freeze; keep the TODO open, record the exact accepted delta and user authorization, read back id/updated_at, and continue with the same matrix/checks-first RED sequence"
+    - "ONLY with an existing governing plan: open one editable successor, analyse HRS/MRS, change HRS only with permission, update MRS/concepts and matrix TODO, present the delta and freeze one PLAN revision only on explicit user authorization; no G/T/A step. Skip this plan-only step on the owner_approval path above."
+    - as the first repository changes, refresh pipeline/matrix.yaml including result contracts and update only the affected named pipeline checks including their exact result assertions
+    - run those named checks against the unchanged deployed service or current runnable examples and obtain RED
+    - only after RED, change the external contour and then its client or examples and product implementation
+    - "run build.sh, deploy/install the candidate or start the real example and run the same named checks to GREEN; then perform automatic production if dev_prod is true. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  forbidden: changing the API, client, examples or implementation before the matrix and affected pipeline checks have been updated and shown RED
+
+bugfix_cycle:
+  law: laws.bugfix_acceptance_cycle
+  block_unit:
+    - give the cheapest plausible Qwen agent the full checklist and reproduce the report with ONLY its mapped named pipeline commands on the live deployed server or real runnable example; obtain RED before changing product code
+    - give the corrective Qwen agent on the tier `laws.cheapest_capable_model` selects the same checklist, exact RED output and the entire still-red error group
+    - find the root cause, prove the cause-to-symptom link, fix it, run build.sh and deploy to `root@192.168.254.26` — the DEV installation, deployed by `build.sh` itself (default `--dev yes`), when `dev_prod` is true — or start the real library example (a library is never deployed to a server), then run ONLY the same mapped block commands
+    - if any mapped command is RED, that is a failure: correct again on the same tier after the first, one Qwen rank higher after the second on a tier; if all are GREEN, close those checklist items without model review
+  block: "A user-supplied error block uses ONLY its mapped named checks per correction. After every item is targeted-GREEN, perform automatic production if dev_prod is true and publish a tested library as specified. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  rules:
+    - the fix runs on the TODO tree of `laws.todo_tree_work` with the bug as the root's owner; no plan is read, written or unfrozen
+    - a mock, local-only result, diff reading, agent report, commit, build or deploy acknowledgment is not live RED or GREEN
+    - use one version for the block and bump it once before the first candidate deploy or publication
+    - the failed post-deploy named check is the corrective Qwen agent's input; it never creates a verifier cascade
+    - a second failure at `openai:qwen4-max` is reported as a blocker with exact evidence; never invent another Qwen tier
+    - never weaken, skip or stub the named check to reach GREEN
+
+build_and_publication:
+  law: laws.single_build_and_publication_flow
+  entrypoint: ./build.sh at the project root; it is the only build and publication script, and the model runs it itself — running it is mandatory for every build (DEV and production pass), never handed to the user and never asked about
+  source_gate:
+    local: invoke from the authoritative main checkout on branch local
+    cas: invoke from the registered CAS working checkout on branch cas
+    production: "`build.sh --dev no` runs from that same authoritative checkout switched to `main` (under file_access cas: a separate production clone of `main` outside the CAS watch directory, `laws.cas_index_is_dev`), after ALL recorded current-working and actual DEV-source commits were merged into `main` and `main` was pushed (`dev_prod.build.production_pass`)"
+    production_branch_gate: "user, 2026-11-25: \"сборка прод только с ветки main. Т.е. сначала нужно слить локал или cas в main. И только после этого запускать build\" — PRODUCTION IS BUILT ONLY FROM `main`: the model FIRST merges ALL current-working and actual DEV-source commits from `local`/`cas` into `main`, pushes `main` and switches to `main`, and only then starts `build.sh --dev no`; build.sh never merges, switches or pushes a branch and, before anything is built, REFUSES with an exact error when the current branch is not `main` (detached HEAD included), the tree is dirty, local `main` differs from `origin/main`, or `main` does not contain BOTH the recorded current-working-branch commit AND the actual DEV source commit; a production build from any other branch is a DEFECT"
+    local_ide: the model invokes it on the local branch after the human has applied the patch
+    reject: ["linked git worktree except an explicitly project-authorized DEV build; production never from a worktree", detached HEAD, wrong branch, stale mirror, another script or manual artifact build]
+  dev_dependency_preflight: Before invoking a DEV build, complete `fleet_dev_dependencies.before_dev_build`.
+  dev_prod: "with dev_prod true the default build.sh --dev yes builds, publishes and deploys DEV. Targeted DEV GREEN immediately starts the AUTOMATIC production pass from main after merging ALL current-branch and actual DEV-source content; no separate command. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  version:
+    rule: "take the previous version in the publication line being built (DEV or production) plus exactly 1, with no gaps in that line"
+    identity: image tag, Debian Version, server response and client wheel/sdist metadata use the exact same version string
+    retry: every pass that uploads anything (Docker Hub image, PyPI client) takes the next version by exactly 1, because neither registry takes a version twice — a fix after RED is the next candidate; only a pass that failed before any upload retries its version; published versions have no gaps
+    dev_prod: "DEV and production have independent numeric version lines. DEV artifacts carry -dev and its bare version. Production takes its own V supplied at build time: next unused production version, checked against production Docker Hub/PyPI. All production artifacts/server/client report V; DEV line unchanged; never force V to equal DEV."
+    preflight: "Check the working branch, previous version, target tag and package metadata before any build or publication. Registry version lookup failures stop the pass before any build or publication."
+  one_build_pass:
+    image_project:
+      - build the Docker image from the authoritative working branch at the selected version
+      - push that exact image and tag to Docker Hub — unconditionally and mandatorily on every pass; a failed push stops the pass with a non-zero exit
+      - build the Debian installation package with that same version; a failed package build stops the pass
+      - build the current project client wheel and sdist with the same version and publish them to PyPI — unconditionally and mandatorily on every pass; a failed client upload stops the pass with a non-zero exit
+    no_image_project:
+      - build the current project's wheel and sdist once at the selected version; a client package is published to PyPI in this pass unconditionally, a failed client upload stops the pass with a non-zero exit. Any other library waits for publish_gate
+    invariants:
+      - one invocation of build.sh performs the applicable build steps in order with no switch that skips a step and no manual substitution
+      - No flag, environment variable, or build setting may skip either publication or make its failure non-fatal
+      - Report and record the exact error when a push or upload fails
+      - record exact source branch and commit or working-tree digest, version, image digest, package hashes and exit status
+      - "no linked-worktree artifact may be deployed/published except an explicitly project-authorized DEV build with exact source branch/commit recorded; production is always built from the authoritative main checkout or production clone"
+  candidate_check:
+    - for an image project, deploy the pushed image and install its Debian package on `root@192.168.254.26` (the DEV installation, deployed by the same `build.sh` invocation, while `dev_prod` is true); bring it up and prove registration, health by proxy id and version through ai-devlease (`fleet_service_leases` — `acquire` -> `deploy_start` -> deploy -> `register_service` -> `deploy_finish` -> `release`), and directly in the production pass; any failure exits build.sh non-zero
+    - deployment to `root@192.168.254.26` is part of debugging and acceptance for a service, not a production release
+    - a library is never deployed to `root@192.168.254.26`, not even as a test step — no image, Debian package, installation, container or unit there; its deployment is the PyPI publication under publish_gate
+    - for a service or a client library, the pipeline loads the client from the current project's code (a server's own client installed from source); reject a PyPI-installed or stale copy of the project's own client — even the one this pass just published — and verify its source path and version; another fleet service's client is its production `<client>`, the newest published on PyPI, never `<client>-dev` (`fleet_dev_dependencies`)
+    - run the pipeline from the authoritative working checkout against the deployed server, using only named commands changed or created for this task; local mode runs locally and cas mode runs on CAS through MCP Proxy
+    - "for a project without a Docker image, run its real local examples with the current project package; a server-bearing example starts and stops its own test server and uses the current client; a client example calls the DEV installation of the live service on `root@192.168.254.26` that it does not own, through its production `<client>`, the newest published on PyPI (`fleet_dev_dependencies`), and deploys nothing there; publish after affected named checks and any explicitly authorized full run are GREEN"
+    - "after all affected named commands are GREEN, immediately perform automatic production if dev_prod is true. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  publish_gate:
+    - the scope of PyPI publication is laws.pypi_publication_scope
+    - "after all affected named checks and any explicitly authorized full run of the exact candidate are GREEN, publish the already-built library package; full pipeline is OPTIONAL and never a prerequisite. Client packages publish on every build pass."
+    - "that publication is MANDATORY for a `project_kind: library` package — do it in the same task without asking; a client package is published by EVERY build pass unconditionally; a built client or GREEN library left unpublished is a defect"
+    - a server package, the application inside an image, or any package that is run rather than imported (CLI tool, GUI, daemon, service runtime) is published to PyPI ONLY with the user's explicit permission for that exact package and version
+    - the same build.sh entrypoint performs publication from the recorded artifact hashes without another build pass or version bump
+    - verify the published version and artifact hashes equal the tested candidate and, for an image project, the image and Debian versions
+    - "if an affected named check or an explicitly authorized full run is RED/unfinished, report exactly and leave the library PyPI package unpublished; NEVER start an unauthorized full run"
+
+packaging_standard:
+  law: laws.service_packaging_standard
+  reference: >-
+    full text: `docs/service_packaging_standard.md` of the reference project `ai-editor`; the
+    project's own `docs/service_packaging_standard.md` only where it exists — when it is absent,
+    the points below are the standard, and the absence is no blocker
+  points:
+    - "three artefacts and nothing else: the Docker image (runtime), the Debian package `<svc>-docker` (host installation) and the settings file `/etc/default/<svc>` shipped as a dpkg conffile"
+    - "the package owns identity and access: an idempotent `postinst` creates the service user and group, the directories and the permission table; key material is `root:<svc>` 750/640, never shipped, and the container runs as the service user"
+    - "configuration is templated: `${SVC_*}` placeholders resolved from `/etc/default/<svc>` at start, a preflight refuses unresolved ones, and a fresh install ends configured and running"
+    - "an argument surface (`<svc>ctl set/show`) changes settings, rejects an unknown key or malformed value without writing, and applies the change live"
+    - "peers by docker network name and a stable alias, never an IP address; the package ensures the networks exist"
+    - "deployment with rollback by re-pull (user, 2026-11-27: \"Удаляй сразу. Места мало\"): `image-spec` + `docker-run.sh` + systemd unit; right after a successful deploy (`deploy_finish` GREEN, or the production proof GREEN) the fleet host keeps ONLY the running image of each channel of the project — one production, one DEV — and every other image of that project is removed at once; another project's image and a running image are never touched; a rollback re-pulls a published image from the registry by its version tag and its spec from the published package; a disk-space preflight on the host precedes every build/deploy pass and a full or near-full disk stops the pass with the exact free space reported"
+    - "a deploy is proven by output: health with the expected version, the package importable inside the image, ownership and modes, networks and peer resolution, and the live pipeline"
+    - "one auto-discovered pipeline in the project checkout, one check per file, coverage driven by the server's declared schema; an unreachable service is RED, never skipped"
+  rule: >-
+    Keep the existing project packaging. A service deploy is proven by the expected version,
+    health, registration where applicable, and its pipeline against the real instance. With
+    `laws.variables.dev_prod` true the DEV installation repeats the three artefacts under its own
+    names — `<svc>-docker-dev`, `/etc/default/<svc>-dev`, `-dev` host directories
+    (`dev_prod.names_and_directories`); `build.sh --dev no` rebuilds them without `-dev` for
+    production.
+
+two_site_exchange:
+  law: laws.two_site_sync
+  rule: >-
+    The mandatory `cas`+`local` exchange through GitHub runs before every block without asking; the
+    exact steps and the index-settled gate are `ops/cas-tools.yaml` block `two_site_sync`. Server-side
+    git runs only through the CAS git commands.
+  main: "main is not an exchange branch. Outside dev_prod or mandatory post_production_cleanup after EVERY production GREEN (including production-only projects), merge/push main needs explicit user permission and affected checks GREEN. With dev_prod true, targeted DEV GREEN requires mandatory immediate production: merge ALL current-branch AND actual DEV-source content into main, push main, build production only from main. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+
+post_production_cleanup:
+  applies_after_event_selection: EVERY production GREEN, including production-only projects; never skip because DEV cleanup ran
+  authority: Mandatory standing user instruction; merge, normal merged-worktree removal and full project synchronization need no additional command.
+  github_only: "under `variables.repo_sync: github_only` the synchronization step is ONLY commit and GitHub push from the server repository, with GitHub refs proven equal to the server commits; no local repository is synchronized (`laws.github_only_sync`)"
+  steps:
+    - Inventory ALL project branches/refs and LOCAL worktrees, including dirty, untracked and ignored files; classify immutable release snapshots and preserve private/unrelated work.
+    - Integrate all remaining accepted project branch/worktree content into the owning local/cas working branch and main where required, preserving accepted changes; record every source commit and prove ancestry, never substitute a file snapshot or patch-equivalence claim.
+    - If integration changes the accepted candidate, return through the affected named DEV and production checks; a production-only project uses its approved production checks. A full pipeline still requires explicit permission for that run/target.
+    - DELETE every merged clean linked worktree with normal git worktree remove after ancestry proof; remove only merged disposable task refs with normal git branch -d. Never force-remove, delete the authoritative checkout, discard private files or move immutable release branches/tags; record exact blockers and preserved paths.
+    - Fully synchronize EVERY repository of this project (local, GitHub and registered CAS/other replicas), publish and fetch corresponding agreed refs, and prove exact matching commit/tree ids and zero ahead/behind while preserving intentional working/main topology.
+    - Report completion only after cleanup disposition and replica readback, then update the session checkpoint with the final state and any remaining work.
+
+dev_prod:
+  promotion_contract:
+    before_every_dev_build: all_block_branches_and_worktrees_merged
+    working_branches: {local: local, cas: cas}
+    dev_barrier: all_affected_named_dev_checks_green
+    transition: mandatory_immediate
+    stop_at_dev_green: forbidden
+    additional_production_command: not_required
+    sources: [current_working_branch, actual_dev_source_branch]
+    dev_green_cleanup: merged_clean_worktrees_removed
+    build_branch: main
+    production_checks: same_named_checks_as_dev
+    full_pipeline: explicit_user_command_for_run_and_target_only
+    after_production_green: full_sync_all_project_repositories
+    completion: production_same_named_checks_green_and_repositories_synchronized
+  deployment_block:
+    before_every_dev_build: >-
+      Inventory every branch and LOCAL worktree included in this deployment block, with source
+      refs/commits and private/dirty state. Preserve private and unrelated work. Commit accepted
+      changes on their owning branches, merge ALL into the mode-selected working branch (local
+      or cas), resolve conflicts, prove every included source commit is an ancestor of integrated
+      HEAD, then complete `fleet_dev_dependencies.before_dev_build` on the integrated working
+      branch. Include any dependency and code updates in the final candidate before building it.
+      Repeat before EVERY DEV build, including a correction build. Refuse an incomplete
+      inventory or missing source commit.
+    dev_green: >-
+      All affected named checks for the complete block must be GREEN on that integrated deployed
+      candidate. Integrate remaining accepted block commits; if they change the candidate, rebuild
+      DEV and rerun the affected named checks. Remove only the block's merged clean worktrees,
+      after preserving private files and proving ancestry and GREEN. Never force-remove or delete
+      the authoritative checkout. Record each disposition or exact blocker. MUST CONTINUE to
+      production without stopping at DEV GREEN or asking for a separate production command.
+    production: >-
+      Merge local/cas and both recorded current-working and actual DEV-source commits into main,
+      push main, build production ONLY from main, deploy and run the SAME named checks that passed
+      in DEV. Changed integration content returns to the DEV acceptance gate. An explicit user
+      command for an additional check set changes only that set; it is never needed for promotion.
+      A full pipeline is OPTIONAL and runs ONLY on an explicit user command for that run/target.
+    production_green: >-
+      First perform the ENTIRE post_production_cleanup block on EVERY production GREEN: merge
+      remaining accepted branches/worktrees, prove ancestry and DELETE merged clean linked trees.
+      Immediately fully synchronize EVERY repository of this project: local, GitHub origin, CAS
+      when registered and other configured replicas. Inventory all branch/tag refs and remaining
+      worktrees, preserve private work, integrate unique accepted content non-destructively, push
+      and fetch the agreed refs and prove corresponding commits/trees and zero ahead/behind.
+      Preserve immutable releases and working/main topology; never index main in a CAS project.
+      New content that changes the accepted candidate returns through DEV and production.
+      Only then report completion; final synchronization needs no additional command.
+  law: laws.dev_prod_instances
+  applies_after_event_selection: any build, deploy, verification, database, logger or `projectid` action while `laws.variables.dev_prod` is `true`; with `false` this section does not apply
+  absolute_prohibitions:
+    - "NEVER run production checks except after production deploy: default to the same affected named checks as DEV; a full run requires explicit user permission for that target and run"
+    - "A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+    - NEVER connect the dev installation, a test or a migration rehearsal to the production database; the dev database is ALWAYS separate
+    - "NEVER start production before every affected named DEV check is GREEN or while an affected check/authorized full run is RED or unfinished. Targeted DEV GREEN starts production AUTOMATICALLY, without a mandatory full run or separate production command."
+    - "NEVER let a production server's settings name a DEV endpoint: every logger, Code Analysis Server, Plan Manager, doc-store and fleet-service setting of production points at PRODUCTION servers; `build.sh --dev no` refuses a production configuration that names a `-dev` (or `dev` / `_dev`) endpoint"
+    - NEVER write the work — model logs of development, the exchange with the user, documents, reports — into a DEV installation, and NEVER point a DEV server at the production AI Logger
+  projectid: '`{"id": "<production UUID4>", "iddev": "<development UUID4>", "description": "..."}` — `iddev` ONLY for the DEV deployment (the DEV server installation and registration), the project itself keeps `id` (CAS project, Plan Manager, TODOs, bugs); identifiers of the CODE per installation, like installer program keys in a registry; dev uses `iddev` wherever production uses `id`; a missing `iddev` is generated once and committed, neither is ever changed; not a CAS project id (that comes from `list_projects`)'
+  build:
+    parameter: "`--dev` takes exactly `yes` or `no`, default `yes`: `build.sh` is `build.sh --dev yes`; any other value is refused before anything is built"
+    dev_pass: "`build.sh --dev yes` is the build pass of `build_and_publication`: the next version; the image pushed to Docker Hub as `<version>-dev`; the DEV Debian package `<svc>-docker-dev`; the client published to PyPI as the distribution `<client>-dev` at the bare `<version>` (a `-dev` version would be rewritten by PyPI into `.dev0`); then the same invocation deploys the DEV installation on `root@192.168.254.26` AUTOMATICALLY and proves health, the version `<version>` and registration under `iddev`"
+    labels: "the suffix is ALWAYS `-dev` — never `dev`, `_dev` or `.dev0` — and labels the ARTEFACTS only (Docker Hub tag, Debian package name, client distribution name); the code — server response, client `_version.py` — carries the bare `<version>`"
+    production_pass: "MANDATORY and AUTOMATIC immediately after ALL affected named DEV checks of the complete task are GREEN, without another user command. MUST CONTINUE; stop at DEV GREEN or ready-for-production is forbidden. First complete deployment_block.dev_green merged-worktree disposition. Inventory the current working branch AND the actual DEV source branch/commit; merge ALL content of BOTH into main, preserve both when resolving conflicts, push main, then switch to main (file_access cas: a separate production clone outside the CAS watch directory). Only then invoke build.sh --dev no: it refuses any other branch, dirty main, divergence from origin/main, or absence of either recorded source commit. Supply independent production V via the project-supported version input before building; leave the DEV version line unchanged. REBUILD everything WITHOUT `-dev` at V: image `<image>:V` pushed to Docker Hub, Debian `<svc>-docker`, client `<client>` V published to PyPI, using production dependencies and settings. Deploy, prove registration/health/version and run the same affected named checks as DEV against production, after the SAME named checks are GREEN in production, perform deployment_block.production_green full synchronization of ALL project repositories, prove readback and return to the working branch. A full pipeline is OPTIONAL and NEVER runs without explicit user permission for that run and target; it is never a prerequisite. Any affected named RED or RED/unfinished authorized full run blocks production."
+    production_version: "independent production V supplied before build via project-supported input; last published production version +1, valid and unused on production Docker Hub/PyPI; all production artifacts report V; DEV line unchanged"
+    production_dependencies: "the working branch's production-client declarations, merged into `main` unchanged and never renamed, derived or committed there; `build.sh --dev no` installs the newest published production `<client>` that satisfies them; a version from a DEV line is never a production floor (the lines are independent); before any publication the build verifies that no artefact metadata names a foreign `-dev` package and refuses one; a manual install from `main` is not a production build (`laws.pipeline_environment`)"
+    environment: "the branch decides `PIPELINE_ENV`: `main` = `prod`, any other branch = `dev`; the DEV pass exports `dev`, the production pass on `main` exports `prod` (`laws.pipeline_environment`)"
+    production_pipeline: "after production deploy, run the same affected named checks as DEV on main with PIPELINE_ENV=prod against the newly deployed version. Report RED exactly; a rollback re-pulls the previous published image from the registry — no rollback image stays on the host (`packaging_standard`). A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  ports:
+    rule: "dev port = production port + 20000 if ≤ 65535, else production port + 10000; if that is also > 65535, the DEV pass refuses with an error and deploys nothing"
+    scope: every published port of the service and of its database container
+    examples: ["8008 -> 28008", "50000 -> 60000", "56000 -> refused"]
+  database:
+    - the dev database is a separate database in a separate container under the same port and naming rules — never a schema, prefix or table set inside the production one
+    - "database and role names take `-dev` too, quoted where the engine requires it (`\"<db>-dev\"`); never `_dev`"
+  names_and_directories:
+    - "every DEV name = production name + `-dev`: container, systemd unit, settings file `/etc/default/<svc>-dev`, volume, network alias, Docker Hub tag `<version>-dev`, client distribution `<client>-dev`"
+    - "DEV has its own Debian package `<svc>-docker-dev`, installed beside `<svc>-docker`; never the production package with another configuration"
+    - "PRODUCTION carries NO `-dev` anywhere: package `<svc>-docker`, container, unit, `/etc/default/<svc>`, `/etc/<svc>`, `/var/lib/<svc>`, `/var/log/<svc>`, `/opt/<svc>`, production ports, database and certificates, with settings pointing at the production fleet services"
+    - "EVERY host directory of DEV carries the suffix on the component that names the service: `/etc/<svc>` -> `/etc/<svc>-dev`, `/var/lib/<svc>` -> `/var/lib/<svc>-dev` (mounted database data included), `/var/log/<svc>` -> `/var/log/<svc>-dev`, `/opt/<svc>` -> `/opt/<svc>-dev`; DEV never reads or writes a production directory"
+  one_proxy: "production and DEV servers register on the SAME MCP Proxy — the one PRODUCTION installation `mcp-proxy`, registration always stays there; a DEV server registers there under its `-dev` id and `iddev`; its proxy URL is the same in `_DEV` and `_PROD`; no other project deploys, uses or names a DEV proxy and no DEV server registers in one — only the mcp-server project's own DEV installation, as its pipeline's target under test (`laws.dev_prod_instances` (9))"
+  work_and_test_servers:
+    production: "the WORK — every model log of the development process (the `logger_exchange` session, every task, answer and agent message), the exchange with the user, every document and every report — goes to the PRODUCTION AI Logger, doc-store and Plan Manager"
+    dev: "the DEV AI Logger receives ONLY DEV servers and the models those DEV servers call; a DEV settings file points every logger endpoint at the DEV AI Logger, never at the production one"
+    shared_services: "the DEV installation of a shared service is reached only by DEV servers, the models they call and the pipelines and examples under development (`fleet_dev_dependencies`)"
+  certificates:
+    source: "the project's own CA — `ca/ca.crt` + `ca/ca.key` in a subdirectory of the project root (`mtls_certificates/ca/`, `mtls_certificates/mtls_certificates/ca/`, `mtls-certs/mtls_certificates/ca/` …); with several candidates, the one the production certificates verify against (`openssl verify -CAfile`)"
+    issue: "the DEV server certificate, client certificate and trust store are GENERATED from that CA for the `-dev` identity and installed in the `-dev` host directories, key material `root:<svc>` 750/640 as in `packaging_standard`"
+    never: "a self-signed certificate, a new CA, or a copied production certificate or key; no CA in the root stops the DEV pass with the exact finding"
+  development: development builds and their affected named checks target DEV; the mandatory production pass targets production with the SAME named checks, followed by full project repository synchronization
+  production_deploy:
+    automatic: "MANDATORY and AUTOMATIC immediately after ALL affected named DEV checks of the complete task are GREEN, without another user command. MUST CONTINUE; stop at DEV GREEN or ready-for-production is forbidden. First complete deployment_block.dev_green merged-worktree disposition. Inventory the current working branch AND the actual DEV source branch/commit; merge ALL content of BOTH into main, preserve both when resolving conflicts, push main, then switch to main (file_access cas: a separate production clone outside the CAS watch directory). Only then invoke build.sh --dev no: it refuses any other branch, dirty main, divergence from origin/main, or absence of either recorded source commit. Supply independent production V via the project-supported version input before building; leave the DEV version line unchanged. REBUILD everything WITHOUT `-dev` at V: image `<image>:V` pushed to Docker Hub, Debian `<svc>-docker`, client `<client>` V published to PyPI, using production dependencies and settings. Deploy, prove registration/health/version and run the same affected named checks as DEV against production, after the SAME named checks are GREEN in production, perform deployment_block.production_green full synchronization of ALL project repositories, prove readback and return to the working branch. A full pipeline is OPTIONAL and NEVER runs without explicit user permission for that run and target; it is never a prerequisite. Any affected named RED or RED/unfinished authorized full run blocks production."
+    main: "MANDATORY and AUTOMATIC immediately after ALL affected named DEV checks of the complete task are GREEN, without another user command. MUST CONTINUE; stop at DEV GREEN or ready-for-production is forbidden. First complete deployment_block.dev_green merged-worktree disposition. Inventory the current working branch AND the actual DEV source branch/commit; merge ALL content of BOTH into main, preserve both when resolving conflicts, push main, then switch to main (file_access cas: a separate production clone outside the CAS watch directory). Only then invoke build.sh --dev no: it refuses any other branch, dirty main, divergence from origin/main, or absence of either recorded source commit. Supply independent production V via the project-supported version input before building; leave the DEV version line unchanged. REBUILD everything WITHOUT `-dev` at V: image `<image>:V` pushed to Docker Hub, Debian `<svc>-docker`, client `<client>` V published to PyPI, using production dependencies and settings. Deploy, prove registration/health/version and run the same affected named checks as DEV against production, after the SAME named checks are GREEN in production, perform deployment_block.production_green full synchronization of ALL project repositories, prove readback and return to the working branch. A full pipeline is OPTIONAL and NEVER runs without explicit user permission for that run and target; it is never a prerequisite. Any affected named RED or RED/unfinished authorized full run blocks production."
+
+fleet_dev_dependencies:
+  law: laws.fleet_dev_dependencies
+  applies_after_event_selection: any development, build, test, named check, example, pipeline run or DEV installation that uses another fleet service, or before any DEV build of a project using fleet clients or adapter libraries
+  before_dev_build:
+    - Before EVERY DEV build, including a retry or correction, inventory the fleet client packages and adapter libraries the integrated project actually uses in its runtime, build and affected checks. Compare the installed or resolved versions with the latest published versions in the package index. For another fleet service use its published production client distribution.
+    - If updates are available, review the changes between the current and target versions using release notes or source diffs. Determine the impact on the APIs, behaviour and dependency constraints the project uses. If all packages are current, proceed with the build.
+    - Install the reviewed updates in the relevant project environments and update the project's dependency declarations and existing locks or constraints as needed so the DEV candidate and its checks use those versions. Adapt affected project code where the dependency changes require it.
+    - Record the checked packages, current and target versions, and any compatibility changes. Build and deploy the resulting candidate and run the affected named DEV checks, including those affected by dependency changes.
+  rule: every development is tested on DEV servers only; another fleet service is used through its DEV server and ONLY its PRODUCTION client; `<client>-dev` is used only inside the service's own project
+  server: "DEV settings, pipeline, examples and tests point at the service's DEV installation (`-dev` network name, DEV port, DEV registration); a production endpoint is refused before the first call; a stopped DEV installation is started by the run's ai-devlease lease (`fleet_service_leases`); a DEV service that cannot be leased or reached = RED blocker, never a production fallback"
+  client:
+    install: "ALWAYS the production `<client>`, the newest published on PyPI, declared by that name on every branch; never `<client>-dev`, never a source install of another project's client (user, 2026-12-03)"
+    dev_client_scope: "`<client>-dev` is published by the service's own DEV pass for use inside the service's own project only; in another project's declarations, lock files, installs or images it is a DEFECT"
+    missing_capability: "a capability absent from the newest production client makes the affected check RED and is a bug against the service; never a switch to `<client>-dev`, never a wait for a DEV version number"
+    record: the installed production client and its version go into the build record and the check results
+  production_only_services: "a fleet service the registry marks `production_only` — today `lmrs`, `onedrive-backup`, `ai-devlease` and `science-assistant` — has no DEV installation and no `<client>-dev`; it runs and is changed ONLY in production; every project, its DEV installation, pipeline, examples and tests included, uses it ONLY through its production server and production `<client>` (newest on PyPI, `>=` the tested version, declared by that name on every branch); `<NAME>_URL_DEV` = `<NAME>_URL_PROD` = the production address; not a production fallback; a `-dev` endpoint or `<client>-dev` of it is a DEFECT; in the service's OWN project every check runs against production, so its full pipeline runs ONLY on the user's explicit command, never automatically (`laws.fleet_dev_dependencies`)"
+  lmrs_only_through_macsc: "NOBODY calls `lmrs` directly, in any situation: every lmrs model request goes ONLY through macsc (`mac-server`, `mac-server-dev` for a caller under development; project `model-access-core`) and macsc's client; no `lmrs-client`, lmrs URL/host/port/id (`lmrs`, `https://lmrs:8012`) in code, settings, `pipeline/endpoints.env`, checks or examples, no MCP Proxy call to `lmrs`, no curl/ssh/socket probe, no bypass for debugging, an outage or a missing provider; only model-access-core (the macsc provider and its own checks) and the lmrs project itself (its pipeline, build.sh health/version, debugging) call lmrs; a missing macsc capability is a RED check and a bug against model-access-core (`laws.lmrs_only_through_macsc`)"
+  own_client: the project's own client is never taken from PyPI — it is the one from the project's own code (`build_and_publication.candidate_check`)
+  registration_in_production: "tasks, TODOs, plans, steps, reports, bugs and fixes (Plan Manager), documents (doc-store) and the AI Logger exchange go to PRODUCTION; only the traffic of the thing under test reaches DEV"
+  no_dev_environment: "a project with `variables.dev_environment: none` has no DEV at all and runs every check, example and pipeline against PRODUCTION servers through production clients, with no lease (`laws.no_dev_environment`)"
+  production_exception: "`build.sh --dev no` builds with the same production `<client>` declarations of every fleet dependency, and its production checks run against the PRODUCTION services"
+
+fleet_service_leases:
+  law: laws.fleet_service_leases
+  applies_after_event_selection: any `build.sh` DEV pass of a service, any pipeline run, named check or example that uses a fleet DEV service, and any start, stop or restart of a fleet DEV service, in every project
+  service: "ai-devlease — production-only lease manager, MCP Proxy id `ai-devlease`, `https://ai-devlease:8013` on `root@192.168.254.26`; starts a leased DEV service and its dependencies, waits until each is READY (MCP Proxy registration, `health` by proxy id, version = registered `expected_version`), stops it after its idle pause; guide: its `info` command"
+  client: "`ai-devlease-client >= 0.1.18`, the production client, declared by that name on every branch; shell steps use its CLI `python -m ai_devlease_client {acquire,renew,release,status,hold,register-service,list-services,remove-service,deploy-start,deploy-finish,stop-service,info} --config <file> [--projectid <file>] --holder <holder>` (lease subcommands since 0.1.18) — exit 0 success, 1 server refusal, 2 usage/configuration/transport"
+  holder: "`<project>/<run id>` — registry name of the project and a run id unique to the pass or run; each part 1..64 of `[a-z0-9._-]`"
+  identity: "lease commands (`acquire`, `renew`, `release`, `status`) take the service name; registry and deploy commands (`register_service`, `list_services`, `deploy_start`, `deploy_finish`, `stop_service`) take `service_id` = the `iddev` of the owning project's `projectid`"
+  build_dev_pass:
+    - "`acquire` under the pass's holder: its own service and every DEV dependency its checks need; `renew` keeps them while the pass runs"
+    - "`deploy_start` of its own `service_id` — `ttl_seconds` covering the deploy with margin, `wait_seconds` 900 so the deploy is queued (`deploy_queue`); a busy service is polled (`busy_poll`)"
+    - the deploy itself — image, Debian package, installation, restart of its OWN unit
+    - "`register_service` with the current unit, containers, proxy id, dependencies and the NEW `expected_version` = the version this pass built"
+    - "`deploy_finish` with verification on — registration, health by proxy id, version; a failed deploy closes with `succeeded: false`"
+    - "`release` AT ONCE — the pass's very next ai-devlease call after `deploy_finish`, before any further build step, report or exit; also in a `finally` (`release_at_once`)"
+  first_install: "while `list_services` does not know the project's `iddev`: deploy -> `register_service` (the first-install step of the service in the fleet) -> `acquire` of its own service, which starts and verifies it -> `release` at once; every later pass uses `build_dev_pass`"
+  deploy_queue: "user, 2026-11-26: \"Ждать 900 с\" — `deploy_start` is ALWAYS called with `wait_seconds` 900 (the ai-devlease maximum), never 0: with a wait above 0 ai-devlease writes the deploy row at the start of the wait, new `acquire`s queue behind it and the current foreign holders finish; with 0 it writes no row, refuses at once and the deploy starves behind new short leases. The client's request timeout for the call must be longer than `wait_seconds`; a client with a shorter timeout passes the largest value below it (doc-store: 600 under 700 s), never 0"
+  busy_poll: "user, 2026-11-25: \"build.sh должен с интервалом в 10 сек опрашивать сервер аренды, если аренда занята. Выход по таймауту через 3 часа\" — on a BUSY answer (`deploy_start` `SERVICE_IN_USE` -32023 for foreign leases or `DEPLOY_ACTIVE` -32024, `acquire` `EXCLUSIVE_LOCK_ACTIVE` -32013) build.sh neither fails nor gives up: it repeats the refused call every 10 s under the same holder (`deploy_start` again queued with `wait_seconds` 900, never 0 — a shorter client timeout lowers it below that timeout, so the deploy row is written and the client timeout exceeds the wait; `deploy_queue`), logs each attempt with the blockers (holder, kind, `expires_at`) and the time waited, keeps renewing its own leases, and continues as soon as the call succeeds; ONE deadline of 3 h (10800 s) from the first busy answer of the pass, then it releases its leases and exits non-zero with the last refusal (command, error code, blockers) and the time waited; any other refusal (E1, E2, E3, `DEPLOY_VERIFY_FAILED`) fails at once; another interval, a blind `sleep`, an endless wait or an earlier give-up is a DEFECT"
+  release_at_once: "user, 2026-11-25: \"Аренда обязана быть снята сразу после прогона\" — a lease lives only as long as the run or pass that took it: the pipeline releases all its leases right after its last check, build.sh right after `deploy_finish` (first install: right after its verifying `acquire`), before any summary, report, further step or exit, on GREEN and RED alike; then `status` must show no lease of the holder, otherwise the run is RED; never left to expire by TTL, never kept for a later run, follow-up check or debugging; a `hold` process ends by SIGTERM/SIGINT, never SIGKILL; a lease still held after its run is a DEFECT"
+  build_failure: any failed step — a refusal, `DEPLOY_VERIFY_FAILED`, an unregistered or unhealthy service, a version other than the one just built — makes build.sh exit non-zero with the exact command, error code and details
+  pipeline:
+    - "with `PIPELINE_ENV=dev`, BEFORE the first check: leases under the run's holder on the project's own DEV service (a service project) and on every DEV fleet service of `pipeline/endpoints.env`; lease names from that file (`<NAME>_LEASE_DEV`), never hardcoded"
+    - "`acquire` waits for the whole dependency chain to be ready; the first check starts only after that"
+    - background `renew` every 60 s (TTL 300 s)
+    - "`release` AT ONCE when the run ends — right after the last check, before the result summary or report (`release_at_once`) — in a `finally`, after GREEN, RED, an exception, SIGINT and SIGTERM; only the leases of a killed run expire by TTL"
+  blocking:
+    stopped_container: not a blocker — the lease starts it
+    e1: "`SERVICE_NOT_IN_CATALOG` -32010 — not registered: exact refusal, affected checks RED, blocker reported (its owner's build.sh registers it)"
+    e2_e3: "`START_TIMEOUT` -32011 / `UNIT_START_FAILED` -32012 — the service did not come up: exact refusal with error and details, affected checks RED, blocker reported"
+    e4: "`EXCLUSIVE_LOCK_ACTIVE` -32013 — a foreign redeploy or `deploy_start` is under way: wait and retry within the run's timeout, then report like E2/E3; for build.sh see `busy_poll`"
+  forbidden: "direct `systemctl start|stop|restart` of a fleet unit or `docker start|stop|restart` of a fleet container from build.sh, the pipeline, an example or a manual step; a stop goes through `stop_service`; the own deploy restarts only its own unit inside its `deploy_start`/`deploy_finish` window"
+  no_lease:
+    production: "`build.sh --dev no`, `PIPELINE_ENV=prod` runs and the production installations the work is registered in (`ailogger`, `ai-formforge`, `doc-store-vvz`, `code-analysis-server-vvz`, `mcp-proxy`) take no lease; the production pass proves its deployed service directly — MCP Proxy registration, `health` by its production proxy id, version = the build — and fails non-zero otherwise"
+    production_only: "`lmrs`, `onedrive-backup`, `ai-devlease` and `science-assistant`, and every project with `dev_environment: none`, are never leased (lmrs only through macsc); their own build.sh proves its production deploy directly the same way; the ai-devlease pipeline never leases ai-devlease"
+    library: a library deploys nothing; its examples that call fleet DEV services lease them like a pipeline; a server an example starts for itself is not leased
+  pipeline_check: "named check `devlease_leases` in every pipeline that takes leases, against the live ai-devlease `status`: every required lease held by the run's holder before the first check, expiry moved forward after a renew, no lease of the holder left right after a GREEN run, a RED run and a SIGTERM-stopped run"
+
+release:
+  law: laws.deployed_pipeline_green_is_done
+  service: "version -> build.sh -> DEV deploy -> registration/health/version -> affected named checks GREEN -> with dev_prod true AUTOMATIC production: merge ALL current-branch AND actual DEV-source content into main -> push main -> build.sh --dev no from main -> production deploy -> SAME named checks GREEN -> full synchronization of ALL project repositories with ref/tree readback = done. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  library: "version -> build.sh -> affected named real-example checks GREEN -> PyPI publication = done. A full pipeline is OPTIONAL in DEV, production and libraries. NEVER run it without explicit user permission for that run and target, including through build, deploy, startup or CI wrappers. Targeted GREEN never authorizes a full run and missing full-run permission never blocks production or delivery. Record full_pipeline: not_run_not_authorized when permission is absent."
+  evidence: "exact commands, both source refs/commits, target, deployed version, named-check results and publication artifacts; authorized full-run result or full_pipeline: not_run_not_authorized"

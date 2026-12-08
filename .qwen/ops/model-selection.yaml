@@ -1,0 +1,134 @@
+# Qwen model selection
+# EVENT-SELECTED OPERATION CARD. Only `roles/triggers.yaml` selects this file.
+# Every `applies_after_event_selection` condition constrains an already selected card and grants no read.
+
+principle: >-
+  Outside the explicitly enabled `stupid_mode` and the factory-only `prompt_development`
+  exception, agents are mandatory. Start each unit on the cheapest Qwen tier plausibly capable
+  at the edge of its ability. A model never verifies
+  another model before the real mapped pipeline command is RED. A correction is assigned by its
+  own complexity; only the second failure of the same item on a tier advances its next correction
+  exactly one Qwen rank (`laws.cheapest_capable_model`); pipeline GREEN is acceptance.
+
+mode_gate:
+  planning: "the orchestrator owns HRS/MRS; every G/T/A unit is assigned to the cheapest capable level tier only after the parent-common gate"
+  analysis: every research or inspection unit is assigned to the cheapest capable Qwen agent
+  refactoring: every check, implementation, deploy and correction unit is assigned to a Qwen agent
+  prompt_development: no mandatory dispatch; direct prompt authoring is allowed by `laws.autonomy_mode`
+  stupid_mode: >-
+    No routing and no launches. The current Qwen model carries the whole task in-session and
+    execution by the real `pipeline` is the only acceptance verdict; see `laws.stupid_mode`.
+
+tiers:
+  order: [factory-a, factory-t, factory-g, factory-conscience]
+  factory-a: {id: openai:deepseek-v4.1-flash, use: narrow settled AS, check or code unit}
+  factory-t: {id: openai:deepseek-v4-pro, use: TS, research, synthesis or correction}
+  factory-g: {id: openai:qwen4-max, use: GS, architecture or terminal correction}
+  factory-conscience: {id: openai:qwen4-max, use: conscience only; never execution, correction or G/T/A checking}
+
+launch_parameter:
+  rule: >-
+    Use Qwen Code's `agent(description, prompt, subagent_type)`. Set `subagent_type` to exactly
+    the selected tier profile. The profile pins the provider-qualified selector in its model
+    frontmatter. Never pass the selector as an agent tool argument or fall back to the session model.
+    If any required profile or selector is unavailable, report a dispatch blocker with its exact name.
+  forbidden: [an unregistered profile, an omitted subagent_type, overriding the model or reasoning effort]
+
+agent_launch:
+  rule: >-
+    Each launch selects the exact profile as subagent_type, sets a short description, and passes
+    only the assignment defined by the current dispatch event. The runtime profile is shared by
+    roles on the same tier. The dispatch event and the assignment, not the profile, gate role reads.
+    Use run_in_background=false when there is an immediate dependency. Use working_dir only for
+    an existing owner-selected git worktree and preserve its registered path and task id.
+  starting_tier: >-
+    Select the lowest Qwen tier that can plausibly complete the bounded unit. "At the edge"
+    means no comfort margin and no cheaper Qwen tier known to be incapable; task labels guide
+    capability but do not authorize starting higher merely for convenience.
+  guidance:
+    narrow_AS_check_or_code: factory-a (openai:deepseek-v4.1-flash)
+    TS_research_or_synthesis: factory-t (openai:deepseek-v4-pro)
+    GS_architecture_or_terminal_correction: factory-g (openai:qwen4-max)
+  escalation:
+    applies_after_event_selection: only the SECOND failure of the same mapped item on the same tier — an exact RED from its mapped pipeline command after a deployed or real-example correction attempt; after the first failure the item is corrected again on the tier its complexity warrants, never higher for the RED alone (`laws.cheapest_capable_model`, user 2026-10-03)
+    order:
+      - "factory-a (openai:deepseek-v4.1-flash) -> factory-t (openai:deepseek-v4-pro)"
+      - "factory-t (openai:deepseek-v4-pro) -> factory-g (openai:qwen4-max)"
+    terminal: >-
+      A second failure at `factory-g` (`openai:qwen4-max`) is a blocker reported with the exact pipeline evidence. factory-conscience
+      exists only for `dispatch_conscience`; it is not a fourth execution or correction rank. Never
+      substitute an unbound model or use an unsupported launch parameter, run a third factory-g attempt on the same item, or turn factory-conscience into a
+      reviewer.
+
+plan_step_checking:
+  role: plan_checker
+  selector: canonical live G/T/A level from Plan Manager metadata; no subjective capability choice
+  routing:
+    A: {tier: factory-a, model: openai:deepseek-v4.1-flash, dispatch_event: dispatch_plan_checker_a}
+    T: {tier: factory-t, model: openai:deepseek-v4-pro, dispatch_event: dispatch_plan_checker_t}
+    G: {tier: factory-g, model: openai:qwen4-max, dispatch_event: dispatch_plan_checker_g}
+  conscience: {tier: factory-conscience, model: openai:qwen4-max, use: explicitly requested holistic risk report only}
+  hard_rules:
+    - step level alone selects the checker tier; perceived complexity, risk, file type, token budget, finding count and prior RED never override it
+    - verify the live level matches the dispatch event before content review; mismatch blocks without launching a substitute
+    - RED routes to correction, not model escalation; after a relevant state change the fresh checker uses the same level mapping
+    - no G/T/A check may use conscience as a fallback
+    - a non-G/T/A target requires an explicit user-scoped audit event and is never guessed into a level
+
+plan_state_transitions:
+  role: plan_state_operator
+  routing: {tier: factory-a, model: openai:deepseek-v4.1-flash, dispatch_event: dispatch_plan_state_operator}
+  hard_rules: [fixed mechanical tier with no capability override, exact four-field prompt, no checklist, one precondition read plus one transition call]
+
+plan_todo_repair:
+  selector: canonical live level of the one step named by the child finding TODO; no subjective capability choice
+  api_researcher: {tier: factory-t, model: openai:deepseek-v4-pro, dispatch_event: dispatch_plan_todo_api_researcher}
+  correction_routing:
+    A: {tier: factory-a, model: openai:deepseek-v4.1-flash, dispatch_event: dispatch_plan_todo_corrector_a}
+    T: {tier: factory-t, model: openai:deepseek-v4-pro, dispatch_event: dispatch_plan_todo_corrector_t}
+    G: {tier: factory-g, model: openai:qwen4-max, dispatch_event: dispatch_plan_todo_corrector_g}
+  hard_rules:
+    - direct orchestrator repair selects no additional model and is allowed only inside every budget and scope gate of `ops/plan-todo-repair.yaml`
+    - external API uncertainty always routes to the fixed researcher before classification continues
+    - overflow routes by live step level; perceived complexity, remaining budget and prior findings never raise or lower the correction tier
+    - no correction or research unit may use conscience or openai:qwen4-max
+
+checklist:
+  law: laws.agent_completion_checklist
+  item_fields: [id, criterion, required_evidence, pipeline_commands, status]
+  initial_status: OPEN
+  terminal_statuses: [GREEN, RED]
+  rules:
+    - outside G/T/A plan authoring, the checklist covers the whole user-supplied error block or bounded code-file/capability group
+    - every task criterion has its own item
+    - "every executable item names the exact evidence and named pipeline command or commands that prove it; a non-executable item uses `pipeline_commands: []` and concrete documentary or user evidence"
+    - outside G/T/A plan authoring, every agent receives the complete checklist, not only the currently open item
+    - during plan authoring, the child receives only its immediate-parent common link plus prompt text specific to its one step
+    - a `plan_steps_check_event` correction receives only its live child TODO UUID as the assignment; the plan-authoring gate does not apply
+    - a `plan_todo_corrector` receives only its live child finding TODO UUID and no checklist
+    - a `plan_todo_api_researcher` receives only the exact five-field envelope from `ops/plan-todo-repair.yaml` and no checklist
+    - a `plan_state_operator` receives only its four-field envelope and no checklist
+    - escalation carries the identical checklist, exact prior RED output and the entire still-open group
+    - no agent or orchestrator may delete, weaken, waive, reorder or mark an item not applicable
+
+acceptance:
+  implementation: mapped named pipeline commands on the real thing; full pipeline OPTIONAL and NEVER without explicit user permission for that run and target
+  plans_and_docs: checklist evidence returned by the assigned Qwen agent for the user to accept
+  forbidden: pre-RED model review, model-verifier ladders, narrative certification, a tier raised by a RED alone
+
+verification_reuse:
+  law: laws.verification_once_per_state
+  rule: one GREEN result for one target/state identity is reused; a different model never repeats it for confidence
+  allowed_repeats: [required focused check after relevant state change, one explicitly user-authorized full pipeline, required fresh pre-mutation read, explicit user-ordered repeat, classified no-verdict tool retry]
+  forbidden: [double-check agent, review-of-review, parallel verifier, unchanged-state rerun, compaction-driven rerun]
+
+single_model_mode:
+  name: "Режим тупого"
+  law: laws.stupid_mode
+  state:
+    enable: only an explicit user command
+    persist: across later tasks until explicitly disabled by the user
+    disable: only an explicit user command
+  current_model: keep the Qwen model that owns the session; never select or invoke another
+  forbidden: [subagents, delegated units, model reviewers, model verifiers, tier escalation]
+  acceptance: the real `pipeline` only

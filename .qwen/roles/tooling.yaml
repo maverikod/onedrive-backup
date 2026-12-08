@@ -1,0 +1,22 @@
+# onedrive-backup — Qwen tooling contract
+
+# EVENT-SELECTED TOOL MECHANICS. This card grants no reads and contains no router.
+
+template_version: v1.7.111
+
+meta:
+  workspace: local
+  preferred_search: grep_search
+  read_tool: read_file
+  edit_tool: edit
+  write_tool: write_file
+  shell_tool: run_shell_command
+  search_tools:
+    - glob
+    - grep_search
+  planning_tools:
+    - task/todo tracking for multi-step work
+    - plan mode for approval-gated changes
+  parallelism: >-
+    Independent tool calls belong in one message; dependent calls must wait for the
+    previous result.
