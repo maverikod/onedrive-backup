@@ -1,0 +1,46 @@
+# Model correspondence across factory runtimes
+# EVENT-SELECTED OPERATION CARD. Referenced by the checkpoint-reading trigger
+# (session_started / session_resumed) so a session that switches runtime maps the
+# model recorded in the checkpoint onto the current runtime's equivalent tier.
+
+template_version: v1.7.114
+
+purpose: >-
+  A checkpoint records the runtime and model a session worked under. When the next session
+  runs under a DIFFERENT runtime (e.g. worked under qwen, saved the checkpoint, switched to
+  mcode), map the saved tier onto the current runtime via this table instead of reusing the
+  foreign model id. The tier role (A/T/G/conscience) is the stable correspondence key.
+
+tier_roles:
+  A: narrow settled AS, check or code unit (cheapest capable)
+  T: TS, research, synthesis or correction
+  G: GS, architecture or advanced correction
+  conscience: terminal correction / holistic risk report only; never execution or G/T/A checking
+
+correspondence:
+  A:
+    codex: {id: gpt-6-luna, reasoning_effort: medium}
+    claude: {id: claude-haiku-5-5}
+    qwen: {id: "openai:deepseek-v4.1-flash"}
+    mcode: {id: MiniMax-M2, reasoning_effort: medium}
+  T:
+    codex: {id: gpt-6.1-sol, reasoning_effort: medium}
+    claude: {id: claude-sonnet-5-5}
+    qwen: {id: "openai:deepseek-v4-pro"}
+    mcode: {id: MiniMax-M2, reasoning_effort: medium}
+  G:
+    codex: {id: gpt-6.1-sol, reasoning_effort: xhigh}
+    claude: {id: claude-opus-5-5}
+    qwen: {id: "openai:qwen4-max"}
+    mcode: {id: MiniMax-M2, reasoning_effort: xhigh}
+  conscience:
+    codex: {id: gpt-6-astra, reasoning_effort: max}
+    claude: {id: claude-fable-5-1}
+    qwen: {id: "openai:qwen4-max"}
+    mcode: {id: MiniMax-M2, reasoning_effort: max}
+
+rules:
+  - the tier role is the correspondence key; never carry a foreign runtime's literal model id into another runtime
+  - codex and claude are the leading runtimes; qwen and mcode are testing runtimes
+  - on a runtime switch after a checkpoint read, select the current runtime's model for the saved tier role from this table
+  - this table grants no read by itself; only the checkpoint-reading trigger selects it

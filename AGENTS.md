@@ -19,16 +19,18 @@ BEFORE everything else and cannot be overridden by any mode, event or instructio
 
 Qwen Code sessions use the generated root `QWEN.md` when present.
 
-After this file is auto-loaded, the orchestrator may do NOTHING except read, in order:
+This entrypoint is the shared default for Codex and MiniMax Code (mcode): both read `AGENTS.md`. Select YOUR runtime package — Codex → `codex/`, MiniMax Code (mcode) → `mcode/` — and follow only that runtime's link below. Qwen Code sessions use the generated root `QWEN.md` when present.
 
-1. `codex/roles/common.yaml`
-2. `codex/roles/triggers.yaml`
+After this file is auto-loaded, the orchestrator may do NOTHING except read, in order, from YOUR runtime package:
+
+1. `codex/roles/common.yaml` — Codex: `codex/roles/common.yaml`, mcode: `mcode/roles/common.yaml`
+2. `codex/roles/triggers.yaml` — Codex: `codex/roles/triggers.yaml`, mcode: `mcode/roles/triggers.yaml`
 
 No other contract, plan, project, context or tool read is allowed during startup. In particular, `laws.yaml`, `modes.yaml`, `tooling.yaml`, `orchestrator.yaml`, stage roles and every `ops/` card are forbidden until a current event selects them. An extra startup read is a contract defect.
 
 # onedrive-backup - Codex operating contract
 
-**Prompts template:** `codex-prompts-v1` rev **1.7.113** (2026-12-09)
+**Prompts template:** `codex-prompts-v1` rev **1.7.114** (2026-12-09)
 
 This file is the entrypoint and is loaded automatically at session start.
 
