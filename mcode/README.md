@@ -1,9 +1,9 @@
 # onedrive-backup MiniMax Code prompt package
 
 `../MCODE.md` is the entrypoint. This directory contains the project-bound
-MiniMax Code contract bundle generated from `templates/mcode/v1.7.114` by `scripts/bind_bundles.py`.
+MiniMax Code contract bundle generated from `templates/mcode/v1.7.115` by `scripts/bind_bundles.py`.
 
-Package version: `v1.7.114`
+Package version: `v1.7.115`
 
 ## Layout
 

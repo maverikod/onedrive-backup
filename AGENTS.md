@@ -30,7 +30,7 @@ No other contract, plan, project, context or tool read is allowed during startup
 
 # onedrive-backup - Codex operating contract
 
-**Prompts template:** `codex-prompts-v1` rev **1.7.114** (2026-12-09)
+**Prompts template:** `codex-prompts-v1` rev **1.7.115** (2026-12-10)
 
 This file is the entrypoint and is loaded automatically at session start.
 

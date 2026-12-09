@@ -26,7 +26,7 @@ If the tool reports truncation, finish that same file through EOF before proceed
 
 # onedrive-backup - Qwen operating contract
 
-**Prompts template:** `qwen-prompts-v1` rev **1.7.114** (2026-12-09)
+**Prompts template:** `qwen-prompts-v1` rev **1.7.115** (2026-12-10)
 
 This file is the entrypoint and is loaded automatically at session start.
 

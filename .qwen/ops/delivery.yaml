@@ -63,7 +63,7 @@ bugfix_cycle:
     - a mock, local-only result, diff reading, agent report, commit, build or deploy acknowledgment is not live RED or GREEN
     - use one version for the block and bump it once before the first candidate deploy or publication
     - the failed post-deploy named check is the corrective Qwen agent's input; it never creates a verifier cascade
-    - a second failure at `openai:qwen4-max` is reported as a blocker with exact evidence; never invent another Qwen tier
+    - reaching `openai:qwen4-max` requires two DeepSeek failures of the same item plus the user's explicit permission for that subagent launch (`ops/model-selection.yaml` `max_launch_gate`); a second failure at `openai:qwen4-max` is reported as a blocker with exact evidence; never invent another Qwen tier
     - never weaken, skip or stub the named check to reach GREEN
 
 build_and_publication:

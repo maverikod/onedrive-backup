@@ -8,7 +8,9 @@ principle: >-
   at the edge of its ability. A model never verifies
   another model before the real mapped pipeline command is RED. A correction is assigned by its
   own complexity; only the second failure of the same item on a tier advances its next correction
-  exactly one Qwen rank (`laws.cheapest_capable_model`); pipeline GREEN is acceptance.
+  exactly one Qwen rank (`laws.cheapest_capable_model`); pipeline GREEN is acceptance. Every
+  `openai:qwen4-max` launch is permission-gated: only as a subagent, only with the user's explicit
+  permission for that launch (`max_launch_gate`).
 
 mode_gate:
   planning: "the orchestrator owns HRS/MRS; every G/T/A unit is assigned to the cheapest capable level tier only after the parent-common gate"
@@ -25,6 +27,23 @@ tiers:
   factory-t: {id: openai:deepseek-v4-pro, use: TS, research, synthesis or correction}
   factory-g: {id: openai:qwen4-max, use: GS, architecture or terminal correction}
   factory-conscience: {id: openai:qwen4-max, use: conscience only; never execution, correction or G/T/A checking}
+
+max_launch_gate:
+  user_rules:
+    - "2026-12-09: «max запускать только если два раза не справился deepseek»"
+    - "2026-12-10: «макс должен запускаться только с разрешения пользователя как субагент»"
+  rule: >-
+    Every launch of `openai:qwen4-max` (tiers `factory-g` and `factory-conscience`) runs ONLY as
+    a subagent and ONLY with the user's explicit permission for that launch. No dispatch event,
+    level mapping, saved checkpoint capsule or complexity estimate authorizes it by itself.
+    Correction and execution units always start on a DeepSeek tier (`factory-a`/`factory-t` by
+    complexity); `factory-g` is never a starting tier. Escalation into `factory-g` requires the
+    SECOND failure of the same item on DeepSeek AND the user's explicit permission for that
+    launch; a subjective "G-level complexity" estimate or a capsule's tier prescription never
+    bypasses this gate. Without permission the dispatch blocks and the orchestrator asks the
+    user; never launch max silently and never substitute another model for the gated tier. A
+    user-commanded stop of a max agent is not a failure; failure counters stay unchanged.
+  scope: every launch bound to openai:qwen4-max — dispatch_plan_checker_g, dispatch_plan_todo_corrector_g, dispatch_conscience, G-step plan authoring and any escalation into factory-g
 
 launch_parameter:
   rule: >-
@@ -44,16 +63,22 @@ agent_launch:
   starting_tier: >-
     Select the lowest Qwen tier that can plausibly complete the bounded unit. "At the edge"
     means no comfort margin and no cheaper Qwen tier known to be incapable; task labels guide
-    capability but do not authorize starting higher merely for convenience.
+    capability but do not authorize starting higher merely for convenience. Correction and
+    execution units always start on a DeepSeek tier; `factory-g` is never a starting tier
+    (`max_launch_gate`).
   guidance:
     narrow_AS_check_or_code: factory-a (openai:deepseek-v4.1-flash)
     TS_research_or_synthesis: factory-t (openai:deepseek-v4-pro)
-    GS_architecture_or_terminal_correction: factory-g (openai:qwen4-max)
+    GS_architecture_or_terminal_correction: factory-g (openai:qwen4-max) — proposal only; the launch requires `max_launch_gate`
   escalation:
     applies_after_event_selection: only the SECOND failure of the same mapped item on the same tier — an exact RED from its mapped pipeline command after a deployed or real-example correction attempt; after the first failure the item is corrected again on the tier its complexity warrants, never higher for the RED alone (`laws.cheapest_capable_model`, user 2026-10-03)
     order:
       - "factory-a (openai:deepseek-v4.1-flash) -> factory-t (openai:deepseek-v4-pro)"
       - "factory-t (openai:deepseek-v4-pro) -> factory-g (openai:qwen4-max)"
+    permission_gate: >-
+      The factory-t -> factory-g step additionally requires the user's explicit permission for
+      that openai:qwen4-max subagent launch (`max_launch_gate`); two DeepSeek failures alone
+      never launch max. Without permission the escalation blocks and the orchestrator asks the user.
     terminal: >-
       A second failure at `factory-g` (`openai:qwen4-max`) is a blocker reported with the exact pipeline evidence. factory-conscience
       exists only for `dispatch_conscience`; it is not a fourth execution or correction rank. Never
@@ -74,6 +99,7 @@ plan_step_checking:
     - RED routes to correction, not model escalation; after a relevant state change the fresh checker uses the same level mapping
     - no G/T/A check may use conscience as a fallback
     - a non-G/T/A target requires an explicit user-scoped audit event and is never guessed into a level
+    - the G mapping and conscience select the tier but never authorize the launch; every openai:qwen4-max launch requires the user's explicit permission for that launch (`max_launch_gate`); without it dispatch blocks and the orchestrator asks the user
 
 plan_state_transitions:
   role: plan_state_operator
@@ -92,6 +118,7 @@ plan_todo_repair:
     - external API uncertainty always routes to the fixed researcher before classification continues
     - overflow routes by live step level; perceived complexity, remaining budget and prior findings never raise or lower the correction tier
     - no correction or research unit may use conscience or openai:qwen4-max
+    - a G-level correction dispatches dispatch_plan_todo_corrector_g only with the user's explicit permission for that openai:qwen4-max launch (`max_launch_gate`); without permission the repair blocks and the orchestrator asks the user
 
 checklist:
   law: laws.agent_completion_checklist

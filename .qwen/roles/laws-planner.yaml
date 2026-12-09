@@ -17,6 +17,10 @@ laws:
     level and applies exactly the tier A=`factory-a` (`openai:deepseek-v4.1-flash`), T=`factory-t`
     (`openai:deepseek-v4-pro`) or G=`factory-g` (`openai:qwen4-max`).
     No subjective complexity or prior RED overrides the mapping; a level mismatch blocks dispatch.
+    The G mapping selects the tier but never authorizes the launch: every `factory-g`
+    (`openai:qwen4-max`) checker launch requires the user's explicit permission for that subagent
+    launch (`ops/model-selection.yaml` `max_launch_gate`); without it dispatch blocks and the
+    orchestrator asks the user.
     Each pass uses one level-confined plan_checker launch per selected step with a complete
     restated assignment; each receives only a step-specific audit prompt containing that step identity
     and the root UUID, and creates at most one direct child TODO for that problematic step with

@@ -1,5 +1,5 @@
 # onedrive-backup — orchestrator event registry for Qwen
-template_version: v1.7.114
+template_version: v1.7.115
 mode_aliases: {planning: [planning, plan], plan_todo_repair: [plan_todo_repair, plan-todo-repair, "исправление TODO после проверки плана"], analysis: [analysis, inspect], stupid_mode: [stupid_mode, stupid-mode, single-model, "Режим тупого"], no_logger_mode: [no_logger_mode, no-logger, "без логгера", "Режим без логгера"], prompt_development: [prompt_development, prompt-development, autonomy], refactoring: [refactoring, implement]}
 registry_contract:
   purpose: This complete startup registry selects files by event; it is not permission to read every path.
@@ -43,7 +43,7 @@ events:
   agent_dispatch:
     when: before selecting a model, writing an agent prompt, or launching an agent
     orchestrator_reads: [*orch, .qwen/roles/laws-orchestrator.yaml, *models, *logger]
-    action: select exactly one concrete role-dispatch event below and every matching operation event
+    action: select exactly one concrete role-dispatch event below and every matching operation event; openai:qwen4-max launches need user permission (max_launch_gate)
   dispatch_planner:
     when: immediately before launching the non-decomposition planner for a project matrix TODO, normative candidate preparation or user-authorized freeze
     orchestrator_reads: []

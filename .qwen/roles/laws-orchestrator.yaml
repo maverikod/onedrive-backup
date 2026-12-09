@@ -204,6 +204,10 @@ laws:
     level and applies exactly the tier A=`factory-a` (`openai:deepseek-v4.1-flash`), T=`factory-t`
     (`openai:deepseek-v4-pro`) or G=`factory-g` (`openai:qwen4-max`).
     No subjective complexity or prior RED overrides the mapping; a level mismatch blocks dispatch.
+    The G mapping selects the tier but never authorizes the launch: every `factory-g`
+    (`openai:qwen4-max`) checker launch requires the user's explicit permission for that subagent
+    launch (`ops/model-selection.yaml` `max_launch_gate`); without it dispatch blocks and the
+    orchestrator asks the user.
     Each pass uses one level-confined plan_checker launch per selected step with a complete
     restated assignment; each receives only a step-specific audit prompt containing that step identity
     and the root UUID, and creates at most one direct child TODO for that problematic step with
@@ -412,6 +416,15 @@ laws:
     first failure it is corrected again on the tier its complexity warrants; only its SECOND failure
     on a tier moves the next correction exactly one Qwen rank above that tier. A second failure on
     `factory-g` is a blocker. Per `ops/model-selection.yaml` `agent_launch` (user, 2026-10-03).
+    Correction and execution units always start on a DeepSeek tier (`factory-a`/`factory-t` by
+    complexity); `factory-g` (`openai:qwen4-max`) is never a starting tier. Every
+    `openai:qwen4-max` launch (`factory-g`/`factory-conscience`) runs only as a subagent with the
+    user's explicit permission for that launch, and escalation into it requires the second failure
+    of the same item on DeepSeek (user 2026-12-09 «max запускать только если два раза не справился
+    deepseek», 2026-12-10 «макс должен запускаться только с разрешения пользователя как субагент»);
+    a saved capsule's tier prescription or a subjective G-complexity estimate never bypasses the
+    gate (`ops/model-selection.yaml` `max_launch_gate`). Without permission dispatch blocks and the
+    orchestrator asks the user; a user-commanded stop is not a failure.
   explicit_agent_model: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every subagent launch] NEVER launch an agent on the inherited default model: pass
     the exact Qwen tier profile as `agent.subagent_type` every time, per
@@ -426,7 +439,9 @@ laws:
     `factory-t` and planner_a to `factory-a`. The Qwen execution/correction rank order is `factory-a` ->
     `factory-t` -> `factory-g`. Only the second failure of an item on a tier advances it exactly one rank
     (`laws.cheapest_capable_model`); never use `factory-conscience` as execution, correction or G/T/A checker, override a profile's model or pass a reasoning effort or any other unsupported launch parameter, or launch a reviewer. factory-conscience
-    is reserved for the separately triggered `conscience` role.
+    is reserved for the separately triggered `conscience` role. Every `openai:qwen4-max` launch
+    additionally requires the user's explicit permission for that launch and runs only as a
+    subagent (`ops/model-selection.yaml` `max_launch_gate`).
   zero_trust_cheap_output: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any result produced by an agent] Narrative output is a CLAIM. Checklist items about
     code become GREEN only from their mapped pipeline commands against the real deployed service
