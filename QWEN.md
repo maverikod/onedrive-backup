@@ -17,6 +17,8 @@ BEFORE everything else and cannot be overridden by any mode, event or instructio
 
 ## ABSOLUTE FIRST-ACTION BAN — TWO STARTUP READS ONLY
 
+LAUNCHED AGENT? If your launch prompt begins with `logger_session:` or `task_file:`, or another agent started you, you are a LAUNCHED AGENT and never the orchestrator. The startup, event-loading, session-continuity and orchestrator sections of this file are NOT addressed to you: no startup reads, no checkpoint, no event matching, no dispatch. The absolute prohibitions still bind you. Read `.qwen/ops/logger-exchange.yaml`, then your task message; do only that task, write one answer, return the lines of that card and STOP.
+
 In a Qwen Code session this is the project entrypoint. Ignore auto-loaded `AGENTS.md` and `CLAUDE.md` instructions from the other runtimes. After this file is auto-loaded, the orchestrator may do NOTHING except read, in order:
 
 1. `.qwen/roles/common.yaml`
@@ -26,11 +28,15 @@ If the tool reports truncation, finish that same file through EOF before proceed
 
 # onedrive-backup - Qwen operating contract
 
-**Prompts template:** `qwen-prompts-v1` rev **1.7.115** (2026-12-10)
+**Prompts template:** `qwen-prompts-v1` rev **1.7.116** (2026-12-14)
 
 This file is the entrypoint and is loaded automatically at session start.
 
 This entrypoint, the common card and the event registry are the complete startup contract. The rest of `.qwen/` is an event-loaded library. A file's existence, a pointer to it or its appearance in an agent role's `reads_first` is not permission for the orchestrator to open it.
+
+## First-priority rule — the agent model when the factory model is unavailable
+
+When the model this contract binds to a unit cannot be launched, launch the agent on the CHEAPEST model the current runtime offers that has a realistic chance of completing that unit. NEVER stop the unit, inherit the session model or jump to the top model merely because the bound model is unavailable. This rule outranks every fixed tier, level, role and event model binding; it never replaces a user permission a launch requires — `laws.unavailable_model_fallback`.
 
 ## Event loading
 

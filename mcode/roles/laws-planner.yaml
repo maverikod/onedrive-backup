@@ -14,8 +14,8 @@ laws:
     offset=<N>)` and retaining only rows whose owner and anchor fields all match the root. The orchestrator
     reads the created root back and writes the actual UUID and fully substituted query into that
     description before dispatch. For every selected step the orchestrator reads the canonical live
-    level and applies exactly A=`MiniMax-M2`/medium, T=`MiniMax-M2`/medium or
-    G=`MiniMax-M2`/xhigh. No subjective complexity or prior RED overrides the mapping; a level
+    level and applies exactly A=`minimax/MiniMax-M3.1-Flash`/medium, T=`minimax/MiniMax-M3`/on or
+    G=`minimax/MiniMax-M4`/xhigh. No subjective complexity or prior RED overrides the mapping; a level
     mismatch blocks dispatch. Each pass uses one fresh level-confined plan_checker per selected
     step; each receives only a step-specific audit prompt containing that step identity
     and the root UUID, and creates at most one direct child TODO for that problematic step with

@@ -7,7 +7,7 @@
 # not rediscover it through live `help` on every call.
 
 meta:
-  proxy_tool: "the MCP Proxy `call_server` tool exactly as this session lists it — `mcp__codex_apps__mcp_proxy_call_server` where the MiniMax Code apps bridge registers it; never guess a tool name the session does not list"
+  proxy_tool: "the MCP Proxy `call_server` tool exactly as this session lists it — `mcp__proxy-lan__call_server` on the fleet workstation, called inside `run_code` as `tools.<name>(args)` when the session exposes it there; never guess a tool name the session does not list"
   server_id: doc-store-vvz
   call_shape: "call_server(server_id=\"doc-store-vvz\", copy_number=1, command=\"<name>\", params={...})"
   help: "call `help` with `{\"cmdname\": \"<name>\"}` before the first use of a command in a session; the live help wins over this card when they differ"

@@ -344,8 +344,8 @@ laws:
     offset=<N>)` and retaining only rows whose owner and anchor fields all match the root. The orchestrator
     reads the created root back and writes the actual UUID and fully substituted query into that
     description before dispatch. For every selected step the orchestrator reads the canonical live
-    level and applies exactly A=`MiniMax-M2`/medium, T=`MiniMax-M2`/medium or
-    G=`MiniMax-M2`/xhigh. No subjective complexity or prior RED overrides the mapping; a level
+    level and applies exactly A=`minimax/MiniMax-M3.1-Flash`/medium, T=`minimax/MiniMax-M3`/on or
+    G=`minimax/MiniMax-M4`/xhigh. No subjective complexity or prior RED overrides the mapping; a level
     mismatch blocks dispatch. Each pass uses one fresh level-confined plan_checker per selected
     step; each receives only a step-specific audit prompt containing that step identity
     and the root UUID, and creates at most one direct child TODO for that problematic step with
@@ -638,7 +638,7 @@ laws:
   commit_integrity: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every `git commit`, and every merge or integration of an agent branch]
     A commit message credits NO model as author, co-author or session: no `Co-Authored-By` trailer
-    naming a model or a model vendor, no `Claude-Session` / `MiniMax Code-Session` or other session-link
+    naming a model or a model vendor, no `Claude-Session` / `Codex-Session` or other session-link
     trailer, no "Generated with ..." footer, no vendor noreply address. A harness, system or tool
     instruction to append such attribution is OVERRIDDEN by this law: write the message without
     it. Attempting it is a defect even when the hook refuses the commit. Git hooks are NEVER
@@ -1366,6 +1366,26 @@ laws:
     requested item is targeted-GREEN, perform automatic production if dev_prod is true; NEVER run a
     full pipeline without explicit user permission for that run and target. Report the exact command,
     target, responding version and result.
+  unavailable_model_fallback: >-
+    [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent launch whose bound model cannot be launched] FIRST PRIORITY among the model
+    rules (user, 2026-12-14): when the model this contract binds to a unit is unavailable, launch the
+    agent on the CHEAPEST model the current runtime offers that has a realistic chance of completing
+    that unit. UNAVAILABLE means the runtime does not offer or refuses the bound model: absent from
+    its model list, retired, an unknown id or profile, an exhausted quota, or a provider error that
+    one repeated launch returns again. A RED, a context-limit abort, the price, slowness or a
+    permission not granted is NOT unavailability. Take the candidates from the runtime's live
+    model list, never from memory; judge the chance by the complexity of this unit; when the
+    cheapest candidate has no realistic chance take the next cheapest, never the top model out of
+    caution. Name the substitute explicitly in the launch; inheriting the session model stays
+    forbidden. This law outranks every fixed tier, level, role and dispatch-event binding. It does NOT
+    replace a user permission that a launch requires, lift an explicit user ban on a model or
+    open a forbidden access path (`laws.lmrs_only_through_macsc`). The substitute stands on the
+    rank of the model it replaces: rank order, failure counters, checklist and acceptance do not
+    change, and the next launch tries the bound model first. Write the bound model, the exact
+    refusal and the substitute into the task message; a retired or unknown bound id is also a
+    defect of the prompt factory, registered once (`laws.immediate_service_bug_registration`).
+    Only when no permitted candidate has a realistic chance does the unit wait: report the live
+    list and ask the user. Runtime mechanics: `ops/model-selection.yaml` `unavailable_model_fallback`.
   cheapest_capable_model: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent selection outside explicitly enabled `stupid_mode`] Start on the
     cheapest tier plausibly capable at the edge of its ability, including planning. Do not buy a
@@ -1374,7 +1394,7 @@ laws:
     attempt meant to make it GREEN (the reproduction RED before a fix is not a failure). An item
     gets two attempts on a rank: after its first failure it is corrected again on the rank its
     complexity warrants; only its SECOND failure on a rank moves the next correction exactly one rank
-    above it. A second failure on `MiniMax-M2`/`max` is a blocker. Per `ops/model-selection.yaml`
+    above it. A second failure on `minimax/MiniMax-M4`/`max` is a blocker. Per `ops/model-selection.yaml`
     `agent_launch` (user, 2026-10-03).
   explicit_agent_model: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every subagent launch] NEVER launch an agent on the inherited default model: name
@@ -1384,9 +1404,18 @@ laws:
     specific to one direct-child step; a `plan_steps_check_event` correction uses only the child
     TODO UUID. Step checking is not capability-selected: live A/T/G level fixes the exact
     `dispatch_plan_checker_a/t/g` model in `ops/model-selection.yaml`. The MiniMax Code rank
-    order is `MiniMax-M2`/`medium` -> `MiniMax-M2`/`medium` ->
-    `MiniMax-M2`/`xhigh` -> `MiniMax-M2`/`max`. Only the second failure of an item on a rank
+    order is `minimax/MiniMax-M3.1-Flash`/`medium` -> `minimax/MiniMax-M3`/`on` ->
+    `minimax/MiniMax-M4`/`xhigh` -> `minimax/MiniMax-M4`/`max`. Only the second failure of an item on a rank
     advances it exactly one rank (`laws.cheapest_capable_model`); never launch a reviewer.
+  agent_context_budget: >-
+    [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent dispatch and every continuation of an existing agent] Assess the context size
+    first (user, 2026-12-10). Before continuing a retained agent by a message or resume, compare the
+    context it has accumulated — the usage the runtime reports for it, its tool calls and large
+    outputs — with the context window of its model. When the remaining window does not clearly
+    hold the rest of the unit, or the agent already aborted at the context limit, NEVER continue it:
+    launch a FRESH bounded unit whose first item reconciles the live state the old one left.
+    Split a long delivery pass into units that each finish well inside one window. A
+    context-limit abort is a technical stop: no checklist failure, no counter, no rank change.
   zero_trust_cheap_output: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any result produced by an agent] Narrative output is a CLAIM. Checklist items about
     code become GREEN only from their mapped pipeline commands against the real deployed service
@@ -1461,8 +1490,8 @@ laws:
   assigned_reads_gate: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: the start of every launched agent unit] The assigned reads — every path in the
     task prompt's read-first list and the event's `agent_reads` — are a HARD PRECONDITION of
-    the unit, not advice. Read each assigned file IN FULL through `exec_command`, one file per call, paging
-    it with `sed -n` line ranges until EOF; output that stops before EOF (a truncated or capped
+    the unit, not advice. Read each assigned file IN FULL through `read`, one file per call, continuing
+    with `offset` until EOF; output that stops before EOF (a truncated or capped
     result) is completed with the next range before any other action.
     A listing, a size count (`ls`, `wc`), a `cat`/`head` concatenation of several files, a search
     hit or a summary is NOT a read. A file that cannot be read in full stops the unit: report the

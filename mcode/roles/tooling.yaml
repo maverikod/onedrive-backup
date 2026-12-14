@@ -2,11 +2,17 @@
 
 # EVENT-SELECTED TOOL MECHANICS. This card grants no reads and contains no router.
 
-template_version: v1.7.115
+template_version: v1.7.116
 
 meta:
   workspace: local
-  preferred_search: rg
-  manual_edit_tool: apply_patch
-  shell_tool: exec_command
-  parallel_tool: multi_tool_use.parallel
+  preferred_search: grep
+  read_tool: read
+  edit_tool: edit
+  write_tool: write
+  shell_tool: bash
+  agent_tool: task
+  search_tools: [grep, glob]
+  parallelism: >-
+    Independent calls go together; where the session exposes a tool only inside `run_code`, call it
+    as `tools.<name>(args)` and await the independent calls in one `Promise.all`.

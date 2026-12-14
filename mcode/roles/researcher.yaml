@@ -5,7 +5,7 @@ scope:
     - gather facts from code, docs, tests, configs, and git state
 permissions:
   - run read-only shell commands
-  - search with `rg` through `exec_command`, read-only and scoped to the question
+  - search with `grep` and `glob`, or `rg` through `bash`, read-only and scoped to the question
     — see `ops/local-tools.yaml`
   - in the `local` profile, read the authoritative local checkout without mirror attestation
   - inspect several files in parallel when safe

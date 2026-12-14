@@ -1,5 +1,5 @@
 # onedrive-backup — orchestrator event registry for MiniMax Code
-template_version: v1.7.115
+template_version: v1.7.116
 mode_aliases: {planning: [planning, plan], plan_todo_repair: [plan_todo_repair, plan-todo-repair, "исправление TODO после проверки плана"], analysis: [analysis, inspect], stupid_mode: [stupid_mode, stupid-mode, single-model, "Режим тупого"], no_logger_mode: [no_logger_mode, no-logger, "без логгера", "Режим без логгера"], prompt_development: [prompt_development, prompt-development, autonomy], refactoring: [refactoring, implement]}
 registry_contract:
   purpose: This complete startup registry selects files by event; it is not permission to read every path.
@@ -76,15 +76,15 @@ events:
     when: immediately before launching a tester
     orchestrator_reads: []
     agent_reads: [mcode/roles/common.yaml, mcode/roles/laws-common.yaml, mcode/roles/laws-tester.yaml, mcode/roles/tooling.yaml, mcode/roles/tester.yaml, mcode/ops/cas-tools.yaml, mcode/ops/logger-exchange.yaml]
-  dispatch_conscience: {when: immediately before launching conscience, orchestrator_reads: [], agent_reads: [mcode/roles/common.yaml, mcode/roles/laws.yaml, mcode/roles/conscience.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: max}}
-  dispatch_plan_state_operator: {when: immediately before one mechanical plan revision-state transition, orchestrator_reads: [], agent_reads: [mcode/roles/plan-state-operator.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: medium}}
-  dispatch_plan_checker_a: {when: immediately before checking one live A step, orchestrator_reads: [], agent_reads: [mcode/roles/plan-checker.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: medium}}
-  dispatch_plan_checker_t: {when: immediately before checking one live T step, orchestrator_reads: [], agent_reads: [mcode/roles/plan-checker.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: medium}}
-  dispatch_plan_checker_g: {when: immediately before checking one live G step, orchestrator_reads: [], agent_reads: [mcode/roles/plan-checker.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: xhigh}}
-  dispatch_plan_todo_api_researcher: {when: an unknown external-service API nuance blocks one finding classification, orchestrator_reads: [], agent_reads: [mcode/roles/plan-api-researcher.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: medium}}
-  dispatch_plan_todo_corrector_a: {when: a live A finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [mcode/roles/plan-todo-corrector.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: medium}}
-  dispatch_plan_todo_corrector_t: {when: a live T finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [mcode/roles/plan-todo-corrector.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: medium}}
-  dispatch_plan_todo_corrector_g: {when: a live G finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [mcode/roles/plan-todo-corrector.yaml, mcode/ops/logger-exchange.yaml], model: {id: MiniMax-M2, reasoning_effort: xhigh}}
+  dispatch_conscience: {when: immediately before launching conscience, orchestrator_reads: [], agent_reads: [mcode/roles/common.yaml, mcode/roles/laws.yaml, mcode/roles/conscience.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M4, reasoning_effort: max}}
+  dispatch_plan_state_operator: {when: immediately before one mechanical plan revision-state transition, orchestrator_reads: [], agent_reads: [mcode/roles/plan-state-operator.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M3.1-Flash, reasoning_effort: medium}}
+  dispatch_plan_checker_a: {when: immediately before checking one live A step, orchestrator_reads: [], agent_reads: [mcode/roles/plan-checker.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M3.1-Flash, reasoning_effort: medium}}
+  dispatch_plan_checker_t: {when: immediately before checking one live T step, orchestrator_reads: [], agent_reads: [mcode/roles/plan-checker.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M3, reasoning_effort: "on"}}
+  dispatch_plan_checker_g: {when: immediately before checking one live G step, orchestrator_reads: [], agent_reads: [mcode/roles/plan-checker.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M4, reasoning_effort: xhigh}}
+  dispatch_plan_todo_api_researcher: {when: an unknown external-service API nuance blocks one finding classification, orchestrator_reads: [], agent_reads: [mcode/roles/plan-api-researcher.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M3, reasoning_effort: "on"}}
+  dispatch_plan_todo_corrector_a: {when: a live A finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [mcode/roles/plan-todo-corrector.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M3.1-Flash, reasoning_effort: medium}}
+  dispatch_plan_todo_corrector_t: {when: a live T finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [mcode/roles/plan-todo-corrector.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M3, reasoning_effort: "on"}}
+  dispatch_plan_todo_corrector_g: {when: a live G finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [mcode/roles/plan-todo-corrector.yaml, mcode/ops/logger-exchange.yaml], model: {id: minimax/MiniMax-M4, reasoning_effort: xhigh}}
   declared_mode:
     when: the task or assigned stage selects a canonical mode or any key/value in `mode_aliases`
     orchestrator_reads: []

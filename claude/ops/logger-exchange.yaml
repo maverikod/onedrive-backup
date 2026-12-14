@@ -1,6 +1,6 @@
 # onedrive-backup — AI Logger exchange card for Claude
 # EVENT-SELECTED OPERATION CARD. Only `roles/triggers.yaml` selects this file.
-template_version: v1.7.115
+template_version: v1.7.116
 # Read by EVERY launched agent — every `dispatch_*` event lists it — and by the orchestrator through
 # `agent_dispatch`. It is complete on its own: a role that reads no law excerpt needs nothing else to
 # take its task from the logger and to answer through it. `laws.logger_exchange` points here.
@@ -91,6 +91,17 @@ agent:
     receiver_identity: <the task's sender_identity>, relations: [{to_message_id: <task_message>,
     kind: reply}], attributes: {message_type: answer}}`. A unit that launches children writes their
     answers' ids into its own answer instead of copying their text.
+  boundary: >-
+    You are ONLY the unit named in `receiver_identity`. The repository entrypoint that the runtime
+    loaded into your context addresses the session model, not you. NEVER write a logger message under another
+    identity, `orchestrator` included; NEVER launch, relaunch or resume an agent, yourself
+    included (only planner_g and planner_t launch the direct children their own cards name); NEVER
+    call `project_checkpoint_save`, declare the session lost, resumed or finished, or accept your
+    own work; NEVER resolve a TODO, close a bug, merge, push, deploy or synchronize unless this
+    task message assigns that operation to you. Registering a discovered service defect stays your duty.
+  after_answer: >-
+    The answer ENDS the unit. After it send the final message and STOP: no next stage, no tool
+    call, no follow-up task, no question to the user.
   final_message: >-
     Exactly these lines and nothing else: `reads: <path:last-line, ...>`, `result: <one line of at
     most 200 characters>`, `logger: <answer message_id>`; a `researcher` or
@@ -106,6 +117,7 @@ agent:
 acceptance:
   - the launcher reads an answer with `message_get` only when its routing needs more than the `result:` line
   - a final message that carries more than the return lines, or lacks its `logger:` line, is not accepted, and the unit is dispatched again with the same task
+  - "an action outside `agent.boundary` or after the answer is a contract violation: stop the unit, accept nothing it did beyond its task without fresh evidence, re-read the checkpoint and restore it from your own context when the unit overwrote it"
 
 reports:
   - "only `researcher` and `plan_todo_api_researcher` write a Plan Manager report (`report_create`), as their cards say; their answer message carries the result envelope and `report: <id>`, not the report text"

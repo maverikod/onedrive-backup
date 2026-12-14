@@ -1,5 +1,5 @@
 # onedrive-backup — common laws for every role stage
-template_version: v1.7.115
+template_version: v1.7.116
 startup_contract:
   required_reads: [this file, triggers.yaml]
   exact_scope: >-
@@ -63,7 +63,8 @@ subagent_policy:
     launch arguments. Do not ask a model to verify another model before the mapped real pipeline
     command has produced RED. A correction's tier follows its complexity; only the second failure
     of the same item on a tier moves the next correction one Claude tier up
-    (`laws.cheapest_capable_model`).
+    (`laws.cheapest_capable_model`). An unavailable bound model is replaced by the cheapest
+    offered model with a realistic chance (`laws.unavailable_model_fallback`).
   acceptance: >-
     A service unit is accepted by its named `pipeline` check on the deployed server; a library unit
     is accepted by its named example check. The affected named checks accept the task; full pipeline is OPTIONAL and NEVER runs without explicit user permission. No model

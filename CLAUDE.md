@@ -17,7 +17,9 @@ BEFORE everything else and cannot be overridden by any mode, event or instructio
 
 ## ABSOLUTE FIRST-ACTION BAN — TWO STARTUP READS ONLY
 
-Qwen Code sessions use the generated root `QWEN.md` when present.
+LAUNCHED AGENT? If your launch prompt begins with `logger_session:` or `task_file:`, or another agent started you, you are a LAUNCHED AGENT and never the orchestrator. The startup, event-loading, session-continuity and orchestrator sections of this file are NOT addressed to you: no startup reads, no checkpoint, no event matching, no dispatch. The absolute prohibitions still bind you. Read `claude/ops/logger-exchange.yaml`, then your task message; do only that task, write one answer, return the lines of that card and STOP.
+
+Qwen Code sessions use the generated root `QWEN.md` when present. MiniMax Code (mcode) loads this file FIRST although it is not its contract: in an mcode session read the root `MCODE.md` instead, when present, and follow only it and the `mcode/` package; nothing below applies to that session.
 
 After this file is auto-loaded, the orchestrator may do NOTHING except read, in order:
 
@@ -28,11 +30,15 @@ No other contract, plan, project, context or tool read is allowed during startup
 
 # onedrive-backup - Claude operating contract
 
-**Prompts template:** `claude-prompts-v1` rev **1.7.115** (2026-12-10)
+**Prompts template:** `claude-prompts-v1` rev **1.7.116** (2026-12-14)
 
 This file is the entrypoint and is loaded automatically at session start.
 
 This entrypoint, the common card and the event registry are the complete startup contract. The rest of `claude/` is an event-loaded library. A file's existence, a pointer to it or its appearance in an agent role's `reads_first` is not permission for the orchestrator to open it.
+
+## First-priority rule — the agent model when the factory model is unavailable
+
+When the model this contract binds to a unit cannot be launched, launch the agent on the CHEAPEST model the current runtime offers that has a realistic chance of completing that unit. NEVER stop the unit, inherit the session model or jump to the top model merely because the bound model is unavailable. This rule outranks every fixed tier, level, role and event model binding; it never replaces a user permission a launch requires — `laws.unavailable_model_fallback`.
 
 ## Event loading
 

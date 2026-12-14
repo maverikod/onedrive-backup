@@ -7,7 +7,7 @@
 # read from fresh command-specific `help` is unavailable, and inventing a command name is a
 # defect, not an attempt.
 
-template_version: v1.7.115
+template_version: v1.7.116
 
 purpose: >-
   The Code Analysis Server is the authoritative surface for the registered server-side project:
@@ -17,7 +17,7 @@ purpose: >-
   sync. Either way, the blocks below are the admitted command set.
 
 call_shape:
-  proxy_tool: "the MCP Proxy `call_server` tool exactly as this session lists it — `mcp__codex_apps__mcp_proxy_call_server` where the MiniMax Code apps bridge registers it; never guess a tool name the session does not list"
+  proxy_tool: "the MCP Proxy `call_server` tool exactly as this session lists it — `mcp__proxy-lan__call_server` on the fleet workstation, called inside `run_code` as `tools.<name>(args)` when the session exposes it there; never guess a tool name the session does not list"
   arguments: "server_id, copy_number, command, params"
   server_id: >-
     the LIVE registry id from `list_servers` — a short or remembered name yields SERVER_NOT_FOUND,
@@ -42,7 +42,7 @@ hard_rules:
     CAS calls are STRICTLY SEQUENTIAL. Never fan out parallel CAS calls, never run two searches
     at once, and never poll several job ids concurrently: concurrent calls corrupt each other's
     dispatch and the server keeps reporting itself healthy while doing it. This overrides
-    `multi_tool_use.parallel` — for CAS, one call at a time.
+    general habit of issuing independent calls together — for CAS, one call at a time.
   - >-
     A queue status of `completed` is NOT command success. Read the inner result and exit code
     before reporting an outcome.

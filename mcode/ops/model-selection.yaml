@@ -10,6 +10,15 @@ principle: >-
   rank advances its next correction exactly one rank (`laws.cheapest_capable_model`);
   pipeline GREEN is acceptance.
 
+unavailable_model_fallback:
+  law: laws.unavailable_model_fallback
+  priority: FIRST — applied before every tier, level, role and event binding below whenever the bound model cannot be launched
+  rule: launch the agent on the cheapest candidate with a realistic chance of completing this unit; never stop the unit, inherit the session model or take the top model out of caution
+  candidates: the model list of the current mcode session (`provider/model` ids of the configured providers)
+  launch: pass the substitute as `model` in `provider/model` form plus an `effort` value that model supports
+  record: the bound model, the exact refusal and the substitute in the task message
+  not_unavailable: [a RED, a context-limit abort, price, slowness, a user permission not granted]
+
 mode_gate:
   planning: "the orchestrator owns HRS/MRS; every G/T/A unit is assigned to the cheapest capable level tier only after the parent-common gate"
   analysis: every research or inspection unit is assigned to the cheapest capable agent
@@ -21,10 +30,19 @@ mode_gate:
 
 tiers:
   order: [haiku, sonnet, opus, fable]
-  haiku: {id: MiniMax-M2, reasoning_effort: medium, use: narrow settled AS, check or code unit}
-  sonnet: {id: MiniMax-M2, reasoning_effort: medium, use: TS, research, synthesis or correction}
-  opus: {id: MiniMax-M2, reasoning_effort: xhigh, use: GS, architecture or advanced correction}
-  fable: {id: MiniMax-M2, reasoning_effort: max, use: terminal correction}
+  haiku: {id: minimax/MiniMax-M3.1-Flash, reasoning_effort: medium, use: narrow settled AS, check or code unit}
+  sonnet: {id: minimax/MiniMax-M3, reasoning_effort: "on", use: TS, research, synthesis or correction}
+  opus: {id: minimax/MiniMax-M4, reasoning_effort: xhigh, use: GS, architecture or advanced correction}
+  fable: {id: minimax/MiniMax-M4, reasoning_effort: max, use: terminal correction}
+
+launch_parameter:
+  rule: >-
+    Launch with the native `task` tool: `agent_name: worker`, `model` = the exact `provider/model` id
+    and `effort` = the `reasoning_effort` value recorded beside it. This contract is the user's
+    explicit choice of model and effort, so never ask for it again. minimax/MiniMax-M3 accepts
+    only the efforts `on` and `off`; `medium`, `xhigh` and `max` are refused for it.
+  cli: "`mcode exec` takes `--model` and `--effort`; for minimax/MiniMax-M3 omit `--effort`, which that command refuses"
+  forbidden: [a model id without its provider, an omitted model or effort, an effort the model does not support]
 
 agent_launch:
   rule: every launch names the exact model id and reasoning effort; during plan authoring the direct owner launches only one level below with the parent-common link plus step-specific prompt text
@@ -33,52 +51,52 @@ agent_launch:
     comfort margin and no cheaper tier known to be incapable; task labels guide capability but do
     not authorize starting higher merely for convenience.
   guidance:
-    narrow_AS_check_or_code: "MiniMax-M2 / medium"
-    TS_research_or_synthesis: "MiniMax-M2 / medium"
-    GS_or_architecture: "MiniMax-M2 / xhigh"
-    terminal_correction: "MiniMax-M2 / max"
+    narrow_AS_check_or_code: "minimax/MiniMax-M3.1-Flash / medium"
+    TS_research_or_synthesis: "minimax/MiniMax-M3 / on"
+    GS_or_architecture: "minimax/MiniMax-M4 / xhigh"
+    terminal_correction: "minimax/MiniMax-M4 / max"
   escalation:
     applies_after_event_selection: only the SECOND failure of the same mapped item on the same rank — an exact RED from its mapped pipeline command after a deployed or real-example correction attempt; after the first failure the item is corrected again on the rank its complexity warrants, never higher for the RED alone (`laws.cheapest_capable_model`, user 2026-10-03)
     order:
-      - "MiniMax-M2 / medium -> MiniMax-M2 / medium"
-      - "MiniMax-M2 / medium -> MiniMax-M2 / xhigh"
-      - "MiniMax-M2 / xhigh -> MiniMax-M2 / max"
+      - "minimax/MiniMax-M3.1-Flash / medium -> minimax/MiniMax-M3 / on"
+      - "minimax/MiniMax-M3 / on -> minimax/MiniMax-M4 / xhigh"
+      - "minimax/MiniMax-M4 / xhigh -> minimax/MiniMax-M4 / max"
     terminal: >-
-      A second failure at `MiniMax-M2 / max` is a blocker reported with the exact pipeline evidence. Never
+      A second failure at `minimax/MiniMax-M4 / max` is a blocker reported with the exact pipeline evidence. Never
       invent a higher tier, run a third attempt at it on the same item, or turn the higher tier into a reviewer.
 
 plan_step_checking:
   role: plan_checker
   selector: canonical live G/T/A level from Plan Manager metadata; no subjective capability choice
   routing:
-    A: {model: MiniMax-M2, reasoning_effort: medium, dispatch_event: dispatch_plan_checker_a}
-    T: {model: MiniMax-M2, reasoning_effort: medium, dispatch_event: dispatch_plan_checker_t}
-    G: {model: MiniMax-M2, reasoning_effort: xhigh, dispatch_event: dispatch_plan_checker_g}
-  conscience: {model: MiniMax-M2, reasoning_effort: max, use: explicitly requested holistic risk report only}
+    A: {model: minimax/MiniMax-M3.1-Flash, reasoning_effort: medium, dispatch_event: dispatch_plan_checker_a}
+    T: {model: minimax/MiniMax-M3, reasoning_effort: "on", dispatch_event: dispatch_plan_checker_t}
+    G: {model: minimax/MiniMax-M4, reasoning_effort: xhigh, dispatch_event: dispatch_plan_checker_g}
+  conscience: {model: minimax/MiniMax-M4, reasoning_effort: max, use: explicitly requested holistic risk report only}
   hard_rules:
     - step level alone selects the checker model; perceived complexity, risk, file type, token budget, finding count and prior RED never override it
     - verify the live level matches the dispatch event before content review; mismatch blocks without launching a substitute
     - RED routes to correction, not model escalation; after a relevant state change the fresh checker uses the same level mapping
-    - no G/T/A check may use conscience or MiniMax-M2 as a fallback
+    - no G/T/A check may use the conscience binding (minimax/MiniMax-M4 / max) as a fallback
     - a non-G/T/A target requires an explicit user-scoped audit event and is never guessed into a level
 
 plan_state_transitions:
   role: plan_state_operator
-  routing: {model: MiniMax-M2, reasoning_effort: medium, dispatch_event: dispatch_plan_state_operator}
+  routing: {model: minimax/MiniMax-M3.1-Flash, reasoning_effort: medium, dispatch_event: dispatch_plan_state_operator}
   hard_rules: [fixed mechanical tier with no capability override, exact four-field prompt, no checklist, one precondition read plus one transition call]
 
 plan_todo_repair:
   selector: canonical live level of the one step named by the child finding TODO; no subjective capability choice
-  api_researcher: {model: MiniMax-M2, reasoning_effort: medium, dispatch_event: dispatch_plan_todo_api_researcher}
+  api_researcher: {model: minimax/MiniMax-M3, reasoning_effort: "on", dispatch_event: dispatch_plan_todo_api_researcher}
   correction_routing:
-    A: {model: MiniMax-M2, reasoning_effort: medium, dispatch_event: dispatch_plan_todo_corrector_a}
-    T: {model: MiniMax-M2, reasoning_effort: medium, dispatch_event: dispatch_plan_todo_corrector_t}
-    G: {model: MiniMax-M2, reasoning_effort: xhigh, dispatch_event: dispatch_plan_todo_corrector_g}
+    A: {model: minimax/MiniMax-M3.1-Flash, reasoning_effort: medium, dispatch_event: dispatch_plan_todo_corrector_a}
+    T: {model: minimax/MiniMax-M3, reasoning_effort: "on", dispatch_event: dispatch_plan_todo_corrector_t}
+    G: {model: minimax/MiniMax-M4, reasoning_effort: xhigh, dispatch_event: dispatch_plan_todo_corrector_g}
   hard_rules:
     - direct orchestrator repair selects no additional model and is allowed only inside every budget and scope gate of `ops/plan-todo-repair.yaml`
     - external API uncertainty always routes to the fixed researcher before classification continues
     - overflow routes by live step level; perceived complexity, remaining budget and prior findings never raise or lower the correction model
-    - no correction or research unit may use conscience or MiniMax-M2
+    - no correction or research unit may use the conscience binding (minimax/MiniMax-M4 / max)
 
 checklist:
   law: laws.agent_completion_checklist

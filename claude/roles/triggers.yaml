@@ -1,5 +1,5 @@
 # onedrive-backup — orchestrator event registry for Claude
-template_version: v1.7.115
+template_version: v1.7.116
 mode_aliases: {planning: [planning, plan], plan_todo_repair: [plan_todo_repair, plan-todo-repair, "исправление TODO после проверки плана"], analysis: [analysis, inspect], stupid_mode: [stupid_mode, stupid-mode, single-model, "Режим тупого"], no_logger_mode: [no_logger_mode, no-logger, "без логгера", "Режим без логгера"], prompt_development: [prompt_development, prompt-development, autonomy], refactoring: [refactoring, implement]}
 registry_contract:
   purpose: This complete startup registry selects files by event; it is not permission to read every path.
@@ -76,7 +76,7 @@ events:
     when: immediately before launching a tester
     orchestrator_reads: []
     agent_reads: [claude/roles/common.yaml, claude/roles/laws-common.yaml, claude/roles/laws-tester.yaml, claude/roles/tooling.yaml, claude/roles/tester.yaml, claude/ops/cas-tools.yaml, claude/ops/logger-exchange.yaml]
-  dispatch_conscience: {when: immediately before launching conscience, orchestrator_reads: [], agent_reads: [claude/roles/common.yaml, claude/roles/laws.yaml, claude/roles/conscience.yaml, claude/ops/logger-exchange.yaml], model: {tier: fable, id: claude-fable-5-1}}
+  dispatch_conscience: {when: immediately before launching conscience, orchestrator_reads: [], agent_reads: [claude/roles/common.yaml, claude/roles/laws.yaml, claude/roles/conscience.yaml, claude/ops/logger-exchange.yaml], model: {tier: fable, id: claude-fable-5-2}}
   dispatch_plan_state_operator: {when: immediately before one mechanical plan revision-state transition, orchestrator_reads: [], agent_reads: [claude/roles/plan-state-operator.yaml, claude/ops/logger-exchange.yaml], model: {tier: haiku, id: claude-haiku-5-5}}
   dispatch_plan_checker_a: {when: immediately before checking one live A step, orchestrator_reads: [], agent_reads: [claude/roles/plan-checker.yaml, claude/ops/logger-exchange.yaml], model: {tier: haiku, id: claude-haiku-5-5}}
   dispatch_plan_checker_t: {when: immediately before checking one live T step, orchestrator_reads: [], agent_reads: [claude/roles/plan-checker.yaml, claude/ops/logger-exchange.yaml], model: {tier: sonnet, id: claude-sonnet-5-5}}

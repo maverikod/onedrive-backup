@@ -406,6 +406,26 @@ laws:
     product change, or product code changed before the matrix-and-pipeline RED is a defect. See
     `ops/planning-runtime.yaml` `external_surface_change_events` and `ops/delivery.yaml`
     `external_api_change`.
+  unavailable_model_fallback: >-
+    [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent launch whose bound model cannot be launched] FIRST PRIORITY among the model
+    rules (user, 2026-12-14): when the model this contract binds to a unit is unavailable, launch the
+    agent on the CHEAPEST model the current runtime offers that has a realistic chance of completing
+    that unit. UNAVAILABLE means the runtime does not offer or refuses the bound model: absent from
+    its model list, retired, an unknown id or profile, an exhausted quota, or a provider error that
+    one repeated launch returns again. A RED, a context-limit abort, the price, slowness or a
+    permission not granted is NOT unavailability. Take the candidates from the runtime's live
+    model list, never from memory; judge the chance by the complexity of this unit; when the
+    cheapest candidate has no realistic chance take the next cheapest, never the top model out of
+    caution. Name the substitute explicitly in the launch; inheriting the session model stays
+    forbidden. This law outranks every fixed tier, level, role and dispatch-event binding. It does NOT
+    replace a user permission that a launch requires, lift an explicit user ban on a model or
+    open a forbidden access path (`laws.lmrs_only_through_macsc`). The substitute stands on the
+    rank of the model it replaces: rank order, failure counters, checklist and acceptance do not
+    change, and the next launch tries the bound model first. Write the bound model, the exact
+    refusal and the substitute into the task message; a retired or unknown bound id is also a
+    defect of the prompt factory, registered once (`laws.immediate_service_bug_registration`).
+    Only when no permitted candidate has a realistic chance does the unit wait: report the live
+    list and ask the user. Runtime mechanics: `ops/model-selection.yaml` `unavailable_model_fallback`.
   cheapest_capable_model: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every Qwen agent selection outside explicitly enabled `stupid_mode`] Start on the
     cheapest Qwen tier plausibly capable at
@@ -429,8 +449,9 @@ laws:
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every subagent launch] NEVER launch an agent on the inherited default model: pass
     the exact Qwen tier profile as `agent.subagent_type` every time, per
     `ops/model-selection.yaml`. The profile pins a model selector in its frontmatter.
-    Verify the profile and provider binding are usable. If unavailable, report the missing
-    binding and stop dispatch. Never inherit or silently substitute another model. Outside G/T/A
+    Verify the profile and provider binding are usable. If unavailable, apply
+    `laws.unavailable_model_fallback`: launch the cheapest usable registered profile with a
+    realistic chance and record the substitution. Never inherit or silently substitute another model. Outside G/T/A
     plan authoring attach the immutable checklist. During plan authoring attach only the
     immediate-parent common link and prompt text specific to one direct-child step; a
     `plan_steps_check_event` correction uses only the child TODO UUID. Step checking is not
@@ -442,6 +463,15 @@ laws:
     is reserved for the separately triggered `conscience` role. Every `openai:qwen4-max` launch
     additionally requires the user's explicit permission for that launch and runs only as a
     subagent (`ops/model-selection.yaml` `max_launch_gate`).
+  agent_context_budget: >-
+    [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent dispatch and every continuation of an existing agent] Assess the context size
+    first (user, 2026-12-10). Before continuing a retained agent by a message or resume, compare the
+    context it has accumulated — the usage the runtime reports for it, its tool calls and large
+    outputs — with the context window of its model. When the remaining window does not clearly
+    hold the rest of the unit, or the agent already aborted at the context limit, NEVER continue it:
+    launch a FRESH bounded unit whose first item reconciles the live state the old one left.
+    Split a long delivery pass into units that each finish well inside one window. A
+    context-limit abort is a technical stop: no checklist failure, no counter, no rank change.
   zero_trust_cheap_output: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any result produced by an agent] Narrative output is a CLAIM. Checklist items about
     code become GREEN only from their mapped pipeline commands against the real deployed service

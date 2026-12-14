@@ -12,6 +12,19 @@ principle: >-
   `openai:qwen4-max` launch is permission-gated: only as a subagent, only with the user's explicit
   permission for that launch (`max_launch_gate`).
 
+unavailable_model_fallback:
+  law: laws.unavailable_model_fallback
+  priority: FIRST — applied before every tier, level, role and event binding below whenever the bound model cannot be launched
+  rule: launch the agent on the cheapest candidate with a realistic chance of completing this unit; never stop the unit, inherit the session model or take the top model out of caution
+  candidates: the registered `factory-*` profiles whose pinned model the provider currently offers
+  launch: pass the substitute profile as `subagent_type`; profile frontmatter is never edited for one launch
+  gated_model: >-
+    openai:qwen4-max stays behind `max_launch_gate` as a substitute too. With both DeepSeek
+    profiles unavailable ask the user for that launch; a missing permission is not unavailability.
+    When openai:qwen4-max itself is unavailable, factory-t is the candidate for its unit.
+  record: the bound model, the exact refusal and the substitute in the task message
+  not_unavailable: [a RED, a context-limit abort, price, slowness, a user permission not granted]
+
 mode_gate:
   planning: "the orchestrator owns HRS/MRS; every G/T/A unit is assigned to the cheapest capable level tier only after the parent-common gate"
   analysis: every research or inspection unit is assigned to the cheapest capable Qwen agent
@@ -50,7 +63,7 @@ launch_parameter:
     Use Qwen Code's `agent(description, prompt, subagent_type)`. Set `subagent_type` to exactly
     the selected tier profile. The profile pins the provider-qualified selector in its model
     frontmatter. Never pass the selector as an agent tool argument or fall back to the session model.
-    If any required profile or selector is unavailable, report a dispatch blocker with its exact name.
+    If a required profile or selector is unavailable, apply `unavailable_model_fallback` and record its exact name.
   forbidden: [an unregistered profile, an omitted subagent_type, overriding the model or reasoning effort]
 
 agent_launch:
@@ -82,7 +95,7 @@ agent_launch:
     terminal: >-
       A second failure at `factory-g` (`openai:qwen4-max`) is a blocker reported with the exact pipeline evidence. factory-conscience
       exists only for `dispatch_conscience`; it is not a fourth execution or correction rank. Never
-      substitute an unbound model or use an unsupported launch parameter, run a third factory-g attempt on the same item, or turn factory-conscience into a
+      use an unbound model or an unsupported launch parameter, run a third factory-g attempt on the same item, or turn factory-conscience into a
       reviewer.
 
 plan_step_checking:

@@ -1366,6 +1366,26 @@ laws:
     requested item is targeted-GREEN, perform automatic production if dev_prod is true; NEVER run a
     full pipeline without explicit user permission for that run and target. Report the exact command,
     target, responding version and result.
+  unavailable_model_fallback: >-
+    [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent launch whose bound model cannot be launched] FIRST PRIORITY among the model
+    rules (user, 2026-12-14): when the model this contract binds to a unit is unavailable, launch the
+    agent on the CHEAPEST model the current runtime offers that has a realistic chance of completing
+    that unit. UNAVAILABLE means the runtime does not offer or refuses the bound model: absent from
+    its model list, retired, an unknown id or profile, an exhausted quota, or a provider error that
+    one repeated launch returns again. A RED, a context-limit abort, the price, slowness or a
+    permission not granted is NOT unavailability. Take the candidates from the runtime's live
+    model list, never from memory; judge the chance by the complexity of this unit; when the
+    cheapest candidate has no realistic chance take the next cheapest, never the top model out of
+    caution. Name the substitute explicitly in the launch; inheriting the session model stays
+    forbidden. This law outranks every fixed tier, level, role and dispatch-event binding. It does NOT
+    replace a user permission that a launch requires, lift an explicit user ban on a model or
+    open a forbidden access path (`laws.lmrs_only_through_macsc`). The substitute stands on the
+    rank of the model it replaces: rank order, failure counters, checklist and acceptance do not
+    change, and the next launch tries the bound model first. Write the bound model, the exact
+    refusal and the substitute into the task message; a retired or unknown bound id is also a
+    defect of the prompt factory, registered once (`laws.immediate_service_bug_registration`).
+    Only when no permitted candidate has a realistic chance does the unit wait: report the live
+    list and ask the user. Runtime mechanics: `ops/model-selection.yaml` `unavailable_model_fallback`.
   cheapest_capable_model: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent selection outside explicitly enabled `stupid_mode`] Start on the
     cheapest tier plausibly capable at the edge of its ability, including planning. Do not buy a
@@ -1387,6 +1407,15 @@ laws:
     order is `gpt-6-luna`/`medium` -> `gpt-6.1-sol`/`medium` ->
     `gpt-6.1-sol`/`xhigh` -> `gpt-6-astra`/`max`. Only the second failure of an item on a rank
     advances it exactly one rank (`laws.cheapest_capable_model`); never launch a reviewer.
+  agent_context_budget: >-
+    [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every agent dispatch and every continuation of an existing agent] Assess the context size
+    first (user, 2026-12-10). Before continuing a retained agent by a message or resume, compare the
+    context it has accumulated — the usage the runtime reports for it, its tool calls and large
+    outputs — with the context window of its model. When the remaining window does not clearly
+    hold the rest of the unit, or the agent already aborted at the context limit, NEVER continue it:
+    launch a FRESH bounded unit whose first item reconciles the live state the old one left.
+    Split a long delivery pass into units that each finish well inside one window. A
+    context-limit abort is a technical stop: no checklist failure, no counter, no rank change.
   zero_trust_cheap_output: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: any result produced by an agent] Narrative output is a CLAIM. Checklist items about
     code become GREEN only from their mapped pipeline commands against the real deployed service

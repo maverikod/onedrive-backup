@@ -1,6 +1,6 @@
 # onedrive-backup — AI Logger exchange card for MiniMax Code
 # EVENT-SELECTED OPERATION CARD. Only `roles/triggers.yaml` selects this file.
-template_version: v1.7.115
+template_version: v1.7.116
 # Read by EVERY launched agent — every `dispatch_*` event lists it — and by the orchestrator through
 # `agent_dispatch`. It is complete on its own: a role that reads no law excerpt needs nothing else to
 # take its task from the logger and to answer through it. `laws.logger_exchange` points here.
@@ -23,7 +23,7 @@ purpose: >-
   answer message of this card: its result envelope goes into that message.
 
 call_shape:
-  proxy_tool: "the MCP Proxy `call_server` tool exactly as this session lists it — `mcp__codex_apps__mcp_proxy_call_server` where the MiniMax Code apps bridge registers it; never guess a tool name the session does not list"
+  proxy_tool: "the MCP Proxy `call_server` tool exactly as this session lists it — `mcp__proxy-lan__call_server` on the fleet workstation, called inside `run_code` as `tools.<name>(args)` when the session exposes it there; never guess a tool name the session does not list"
   logger: "`server_id: ailogger`, `copy_number: 1`; on SERVER_NOT_FOUND re-read `list_servers` for the live PRODUCTION entry and its copy (`production_services.not_found`), never retry the same call; it is ALWAYS the PRODUCTION AI Logger — a DEV installation of the logger takes only DEV servers and the models they call and is never the exchange channel (`laws.dev_prod_instances`)"
   session_issuer: "the PRODUCTION Code Analysis Server — `code-analysis-server-vvz` (its live copy from `list_servers`), never `code-analysis-server-vvz-dev` or any other `-dev` entry; the logger opens no session whose id that server did not issue"
 
@@ -91,6 +91,17 @@ agent:
     receiver_identity: <the task's sender_identity>, relations: [{to_message_id: <task_message>,
     kind: reply}], attributes: {message_type: answer}}`. A unit that launches children writes their
     answers' ids into its own answer instead of copying their text.
+  boundary: >-
+    You are ONLY the unit named in `receiver_identity`. The repository entrypoint that the runtime
+    loaded into your context addresses the session model, not you. NEVER write a logger message under another
+    identity, `orchestrator` included; NEVER launch, relaunch or resume an agent, yourself
+    included (only planner_g and planner_t launch the direct children their own cards name); NEVER
+    call `project_checkpoint_save`, declare the session lost, resumed or finished, or accept your
+    own work; NEVER resolve a TODO, close a bug, merge, push, deploy or synchronize unless this
+    task message assigns that operation to you. Registering a discovered service defect stays your duty.
+  after_answer: >-
+    The answer ENDS the unit. After it send the final message and STOP: no next stage, no tool
+    call, no follow-up task, no question to the user.
   final_message: >-
     Exactly these lines and nothing else: `reads: <path:last-line, ...>`, `result: <one line of at
     most 200 characters>`, `logger: <answer message_id>`; a `researcher` or
@@ -106,6 +117,7 @@ agent:
 acceptance:
   - the launcher reads an answer with `message_get` only when its routing needs more than the `result:` line
   - a final message that carries more than the return lines, or lacks its `logger:` line, is not accepted, and the unit is dispatched again with the same task
+  - "an action outside `agent.boundary` or after the answer is a contract violation: stop the unit, accept nothing it did beyond its task without fresh evidence, re-read the checkpoint and restore it from your own context when the unit overwrote it"
 
 reports:
   - "only `researcher` and `plan_todo_api_researcher` write a Plan Manager report (`report_create`), as their cards say; their answer message carries the result envelope and `report: <id>`, not the report text"
@@ -130,7 +142,7 @@ no_logger_mode:
   law: laws.no_logger_mode
   exchange: >-
     Only while the user has enabled it: the launcher writes the task to
-    `codex/task-prompts/<YYYY-MM-DD>-<block>/NN-<role>-<slug>.md` in the project checkout and
+    `mcode/task-prompts/<YYYY-MM-DD>-<block>/NN-<role>-<slug>.md` in the project checkout and
     launches with exactly `task_file: <path>` and `read first: mcode/ops/logger-exchange.yaml`;
     the agent reads that file as its task, writes its whole answer beside it as
     `<prompt-name>.answer.md`, and its final message is the return lines with `logger: OFF <answer

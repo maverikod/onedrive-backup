@@ -1,6 +1,6 @@
 # onedrive-backup — durable agent continuation across session boundaries
 # EVENT-SELECTED OPERATION CARD. Only roles/triggers.yaml selects this file.
-template_version: v1.7.115
+template_version: v1.7.116
 purpose: The session owner saves enough to relaunch unfinished agents; a new orchestrator resumes through agents, never by doing their product work itself.
 resume_contract:
   auto_dispatch: true
@@ -38,6 +38,7 @@ start_session:
   - For a legacy checkpoint without structured capsules, recover only the missing dispatch metadata from its existing task/agent/logger/TODO references, through the assigned owner. Relaunch a bounded recovery agent when the saved scope permits it; never invent a task, broaden scope or stop merely because the older checkpoint used prose.
   - Restore dependencies, standing permissions and actual user pauses. An end-session marker is resumable; an explicit project/task pause or cancellation is not. Never ask for permission again merely because the session changed.
   - Resolve the logger and current runtime's model selection AFTER checkpoint reading. For a new top-level session open its one logger, or for compaction reuse the verified current-session logger; preserve old task/answer ids as references.
+  - Apply `laws.agent_context_budget` before continuing any prior agent; one near or at its context limit is replaced by a fresh bounded unit, never continued.
   - Reconcile each prior agent and external job with live metadata through admitted tools or the assigned owner. Reattach or signal a live agent only where its role permits same-unit reuse. Never launch a second writer or rerun a still-running build, deploy or job; a replacement agent may monitor the existing job by id instead.
   - For each eligible unfinished unit whose predecessors are satisfied, the orchestrator MUST dispatch the appropriate agent using the current model-selection and concrete role event. Preserve unit/TODO identity, scope, worktree where safe, checklist, parent-common references and correction counters. Session change is not a failure or a reason to change rank.
   - Send a new bounded task message through the admitted logger exchange, referencing the saved capsule and existing task/evidence as needed. The worker receives ONLY its own context and permitted parent references, never the whole project checkpoint or sibling contexts. A TODO-only correction launch still carries only its TODO id.
@@ -50,4 +51,4 @@ qwen_runtime: >-
   After the checkpoint barrier, inspect current background agent task ids with list_agents.
   Continue a matching retained task through send_message with its task_id or relaunch the
   bounded capsule through the current tier profile if the old task cannot be continued.
-  Report an unavailable runtime binding without substituting another model.
+  Replace an unavailable runtime binding only per `laws.unavailable_model_fallback` and record it.

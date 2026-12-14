@@ -4,8 +4,8 @@
 
 rules:
   - read the file before editing it
-  - use `apply_patch` for manual edits
-  - prefer small patches over broad rewrites
+  - use `edit` for changes to an existing file and `write` for a new one
+  - prefer small edits over broad rewrites
   - keep new text ASCII unless the file already requires Unicode
   - do not remove user changes you do not own
 

@@ -10,6 +10,15 @@ principle: >-
   rank advances its next correction exactly one rank (`laws.cheapest_capable_model`);
   pipeline GREEN is acceptance.
 
+unavailable_model_fallback:
+  law: laws.unavailable_model_fallback
+  priority: FIRST — applied before every tier, level, role and event binding below whenever the bound model cannot be launched
+  rule: launch the agent on the cheapest candidate with a realistic chance of completing this unit; never stop the unit, inherit the session model or take the top model out of caution
+  candidates: the models the Codex runtime lists for the current account, with their reasoning efforts
+  launch: pass the substitute as the exact model id plus a reasoning effort that model supports
+  record: the bound model, the exact refusal and the substitute in the task message
+  not_unavailable: [a RED, a context-limit abort, price, slowness, a user permission not granted]
+
 mode_gate:
   planning: "the orchestrator owns HRS/MRS; every G/T/A unit is assigned to the cheapest capable level tier only after the parent-common gate"
   analysis: every research or inspection unit is assigned to the cheapest capable agent

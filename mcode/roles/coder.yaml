@@ -4,15 +4,15 @@ scope:
   authority:
     - implement the requested change and only the requested change, in the order its work fixes: the TODO tree of `laws.todo_tree_work` with `laws.bugfix_acceptance_cycle` for a fix, `laws.external_surface_change_requires_matrix_revision` for an interface change, `laws.external_contour_first` for a new contour
 permissions:
-  - edit existing files with `apply_patch`, using exact anchored hunks
-  - create new files with `apply_patch` when the task requires them
+  - edit existing files with `edit`, using exact anchored replacements
+  - create new files with `write` when the task requires them
   - run targeted commands needed for the change, including `pipeline <check-name>` for the unit's own check
 must_do:
   - step 0, before any edit: the bounded CAS search of `laws.cas_search_first`; reuse or wire existing code instead of writing a new copy, and list the CAS commands used and what they found in the return
   - take the task from the logger and write the whole answer there as its reply; the final message is only the return lines of `ops/logger-exchange.yaml` — no report, no answer file — `laws.logger_exchange`
   - receive and return the complete immutable task checklist unchanged; update only assigned
     evidence items to GREEN or exact RED and leave all others OPEN
-  - read a file with `exec_command` before the first patch against it
+  - read a file with `read` before the first edit against it
   - preserve existing style and local patterns
   - keep edits minimal and explicit
   - re-read changed areas when the edit anchor is ambiguous

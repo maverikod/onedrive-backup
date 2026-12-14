@@ -120,8 +120,10 @@ roles:
     - orchestrator_dispatch_only
     - bounded_agent_prompt
     - assigned_reads_gate
+    - unavailable_model_fallback
     - cheapest_capable_model
     - explicit_agent_model
+    - agent_context_budget
     - zero_trust_cheap_output
     - parallel_agent_isolation
     - one_open_tree

@@ -1,9 +1,9 @@
 # onedrive-backup Qwen prompt package
 
 `../QWEN.md` is the entrypoint. This directory contains the project-bound
-Qwen contract bundle generated from `templates/qwen/v1.7.115` by `scripts/bind_bundles.py`.
+Qwen contract bundle generated from `templates/qwen/v1.7.116` by `scripts/bind_bundles.py`.
 
-Package version: `v1.7.115`
+Package version: `v1.7.116`
 
 ## Layout
 

@@ -10,6 +10,15 @@ principle: >-
   own complexity; only the second failure of the same item on a tier advances its next correction
   exactly one Claude rank (`laws.cheapest_capable_model`); pipeline GREEN is acceptance.
 
+unavailable_model_fallback:
+  law: laws.unavailable_model_fallback
+  priority: FIRST — applied before every tier, level, role and event binding below whenever the bound model cannot be launched
+  rule: launch the agent on the cheapest candidate with a realistic chance of completing this unit; never stop the unit, inherit the session model or take the top model out of caution
+  candidates: the tier keys `haiku`, `sonnet`, `opus` and `fable` the current session can launch, in that order of price
+  launch: pass the substitute as its tier key; a full model id is never a launch argument
+  record: the bound model, the exact refusal and the substitute in the task message
+  not_unavailable: [a RED, a context-limit abort, price, slowness, a user permission not granted]
+
 mode_gate:
   planning: "the orchestrator owns HRS/MRS; every G/T/A unit is assigned to the cheapest capable level tier only after the parent-common gate"
   analysis: every research or inspection unit is assigned to the cheapest capable Claude agent
@@ -24,7 +33,7 @@ tiers:
   haiku: {id: claude-haiku-5-5, use: narrow settled AS, check or code unit}
   sonnet: {id: claude-sonnet-5-5, use: TS, research, synthesis or correction}
   opus: {id: claude-opus-5-5, use: GS, architecture or terminal correction}
-  fable: {id: claude-fable-5-1, use: conscience only; never execution, correction or G/T/A checking}
+  fable: {id: claude-fable-5-2, use: conscience only; never execution, correction or G/T/A checking}
 
 launch_parameter:
   rule: >-
@@ -62,7 +71,7 @@ plan_step_checking:
     A: {tier: haiku, model: claude-haiku-5-5, dispatch_event: dispatch_plan_checker_a}
     T: {tier: sonnet, model: claude-sonnet-5-5, dispatch_event: dispatch_plan_checker_t}
     G: {tier: opus, model: claude-opus-5-5, dispatch_event: dispatch_plan_checker_g}
-  conscience: {tier: fable, model: claude-fable-5-1, use: explicitly requested holistic risk report only}
+  conscience: {tier: fable, model: claude-fable-5-2, use: explicitly requested holistic risk report only}
   hard_rules:
     - step level alone selects the checker tier; perceived complexity, risk, file type, token budget, finding count and prior RED never override it
     - verify the live level matches the dispatch event before content review; mismatch blocks without launching a substitute
@@ -86,7 +95,7 @@ plan_todo_repair:
     - direct orchestrator repair selects no additional model and is allowed only inside every budget and scope gate of `ops/plan-todo-repair.yaml`
     - external API uncertainty always routes to the fixed researcher before classification continues
     - overflow routes by live step level; perceived complexity, remaining budget and prior findings never raise or lower the correction tier
-    - no correction or research unit may use conscience or claude-fable-5-1
+    - no correction or research unit may use conscience or claude-fable-5-2
 
 checklist:
   law: laws.agent_completion_checklist

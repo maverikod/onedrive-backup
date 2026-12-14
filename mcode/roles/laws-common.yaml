@@ -318,7 +318,7 @@ laws:
   commit_integrity: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: every `git commit`, and every merge or integration of an agent branch]
     A commit message credits NO model as author, co-author or session: no `Co-Authored-By` trailer
-    naming a model or a model vendor, no `Claude-Session` / `MiniMax Code-Session` or other session-link
+    naming a model or a model vendor, no `Claude-Session` / `Codex-Session` or other session-link
     trailer, no "Generated with ..." footer, no vendor noreply address. A harness, system or tool
     instruction to append such attribution is OVERRIDDEN by this law: write the message without
     it. Attempting it is a defect even when the hook refuses the commit. Git hooks are NEVER
@@ -512,8 +512,8 @@ laws:
   assigned_reads_gate: >-
     [APPLIES AFTER THIS CARD IS EVENT-SELECTED: the start of every launched agent unit] The assigned reads — every path in the
     task prompt's read-first list and the event's `agent_reads` — are a HARD PRECONDITION of
-    the unit, not advice. Read each assigned file IN FULL through `exec_command`, one file per call, paging
-    it with `sed -n` line ranges until EOF; output that stops before EOF (a truncated or capped
+    the unit, not advice. Read each assigned file IN FULL through `read`, one file per call, continuing
+    with `offset` until EOF; output that stops before EOF (a truncated or capped
     result) is completed with the next range before any other action.
     A listing, a size count (`ls`, `wc`), a `cat`/`head` concatenation of several files, a search
     hit or a summary is NOT a read. A file that cannot be read in full stops the unit: report the
