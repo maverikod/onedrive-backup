@@ -1,0 +1,10 @@
+# Documentation, help and info format
+# EVENT-SELECTED OPERATION CARD. Only `roles/triggers.yaml` selects this file.
+
+scope: [documentation, help, info]
+order: [table_of_contents, description]
+max_characters_per_page: 4096
+rules:
+  - Send the table of contents first, then the description.
+  - Apply the page limit independently to the table of contents and the description.
+  - Paginate each part that exceeds the limit, and make every page retrievable in order.

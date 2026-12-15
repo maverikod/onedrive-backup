@@ -1,5 +1,5 @@
 # onedrive-backup — orchestrator event registry for Qwen
-template_version: v1.7.116
+template_version: v1.7.117
 mode_aliases: {planning: [planning, plan], plan_todo_repair: [plan_todo_repair, plan-todo-repair, "исправление TODO после проверки плана"], analysis: [analysis, inspect], stupid_mode: [stupid_mode, stupid-mode, single-model, "Режим тупого"], no_logger_mode: [no_logger_mode, no-logger, "без логгера", "Режим без логгера"], prompt_development: [prompt_development, prompt-development, autonomy], refactoring: [refactoring, implement]}
 registry_contract:
   purpose: This complete startup registry selects files by event; it is not permission to read every path.
@@ -7,7 +7,7 @@ registry_contract:
     orchestrator_reads: files the orchestrator itself must read before handling this event
     agent_reads: files passed by path to the assigned agent; the orchestrator MUST NOT open one
       unless the current event also lists that file under `orchestrator_reads`
-  session_entry: {"first_event": "session_started", "first_project_operation": "project_checkpoint_get", "barrier": "before_task_intake_logger_sync_dispatch", "scope": "top_level_session_once", "resume_event": "session_resumed", "forbidden_before_checkpoint": ["memory_lookup", "broad_tool_or_server_discovery", "logger_open", "repo_investigation", "site_sync", "agent_dispatch"]}
+  session_entry: {first_event: session_started, first_project_operation: project_checkpoint_get, barrier: before_task_intake_logger_sync_dispatch, scope: top_level_session_once, resume_event: session_resumed, forbidden_before_checkpoint: [memory_lookup, broad_tool_or_server_discovery, logger_open, repo_investigation, site_sync, agent_dispatch]}
   startup_order:
     - the auto-loaded entrypoint
     - read roles/common.yaml
@@ -27,11 +27,11 @@ registry_contract:
     - an empty `orchestrator_reads` means the startup contract already contains all authority needed
     - after compaction, reread only the entrypoint, common and this registry, then the manuals for the next event; do not replay manuals from completed events
 events:
-  resume_saved_agents: {"name": "Возобновление работы агентов", "when": "the session checkpoint read has completed and saved unfinished agent work or its technical blockers need continuation; no explicit user pause/cancellation applies", "orchestrator_reads": [&orch ".qwen/roles/orchestrator.yaml", &models ".qwen/ops/model-selection.yaml", &logger ".qwen/ops/logger-exchange.yaml", ".qwen/ops/agent-resume.yaml"], "agent_reads": [], "action": "MUST restore compact agent_resume launch capsules and dependencies, reconcile live agents/jobs to avoid duplicates, and dispatch or reattach the eligible unfinished agents through their concrete current role/operation events and current model selection. Keep stable task/TODO ids, bounded context, checklist and correction counters; do not finish with a status-only handoff, ask again for standing permission, or execute their product work in the orchestrator. Session end is not cancellation; actual user-paused/cancelled units stay stopped."}
-  session_started: {"name": "При начале сеанса", "when": "every new top-level project session, regardless of mode or whether work is new or resumed; once per session, not every user turn", "orchestrator_reads": [&checkpoint ".qwen/ops/session-checkpoint.yaml", ".qwen/ops/model-correspondence.yaml"], "agent_reads": [], "action": "FIRST complete project_checkpoint_get for the verified production project, before task_intake, logger opening, repository investigation, git/site synchronization or agent dispatch; no memory search and no broad tool/server discovery before this read. Use the already exposed proxy call_server and configured production Formforge target; only strictly missing command help or minimal project identity resolution may precede the get. Null is a valid no-checkpoint result; an error is not null. Restore standing permissions, refresh prior technical blockers and continue already-authorized pending work unless explicitly user-stopped or a current gate fails. After the checkpoint read, select resume_saved_agents and automatically relaunch/reattach eligible unfinished agents; the orchestrator does not perform their product work itself. If the checkpoint records a runtime different from the current session (e.g. worked under qwen, switched to mcode), map the saved tier role onto the current runtime's model via ops/model-correspondence.yaml before resuming; never reuse a foreign runtime's literal model id."}
-  session_resumed: {"when": "after compaction or when the top-level owner takes over an already initialized session from another session or model", "orchestrator_reads": [*checkpoint, ".qwen/ops/model-correspondence.yaml"], "agent_reads": [], "action": "FIRST complete project_checkpoint_get and restore the checkpoint before every ordinary resumed-session action; after the barrier refresh mutable facts through selected owners; no extra startup read or replacement session is required After the checkpoint read, select resume_saved_agents and automatically relaunch/reattach eligible unfinished agents; the orchestrator does not perform their product work itself. If the checkpoint records a runtime different from the current session (e.g. worked under qwen, switched to mcode), map the saved tier role onto the current runtime's model via ops/model-correspondence.yaml before resuming; never reuse a foreign runtime's literal model id."}
-  before_session_end: {"when": "before ending the work session, preparing compaction, handing over to another model/session, or a known shutdown/context-loss boundary", "orchestrator_reads": [*checkpoint, ".qwen/ops/agent-resume.yaml", *logger], "agent_reads": [*checkpoint], "action": "On session-end command, stop new product dispatch and request compact handoff capsules from existing agents. Save EVERY unfinished agent unit with stable task/role/context/worktree/checklist/result/job refs and first continuation action in the production Formforge checkpoint, then verify by readback. Mark session-ended work resumable; preserve explicit task pauses/cancellations. No new product work during shutdown. Then, with no further command, perform session-checkpoint after_save_integration: commit all work, merge ALL branches/worktrees into the working branch (a resolvable conflict of finished work is resolved and merged; a conflicting branch of an unfinished task is left unmerged and recorded), remove EVERY linked worktree, synchronize ALL project repositories with ref/tree proof, then re-save and read back the checkpoint."}
-  production_green_cleanup: {"when": "EVERY production run finishes GREEN on its required named checks (including a production-only project)", "orchestrator_reads": [*orch, *models], "agent_reads": [&delivery ".qwen/ops/delivery.yaml"], "action": "MUST dispatch the complete post_production_cleanup block immediately on EVERY production GREEN, merge accepted project branches/worktrees, prove ancestry, delete merged clean linked worktrees and synchronize ALL project repositories with ref/tree readback; no separate user command or full pipeline is required"}
+  resume_saved_agents: {name: "Возобновление работы агентов", when: "the session checkpoint read has completed and saved unfinished agent work or its technical blockers need continuation; no explicit user pause/cancellation applies", orchestrator_reads: [&orch ".qwen/roles/orchestrator.yaml", &models ".qwen/ops/model-selection.yaml", &logger ".qwen/ops/logger-exchange.yaml", ".qwen/ops/agent-resume.yaml"], agent_reads: [], action: "MUST restore compact agent_resume launch capsules and dependencies, reconcile live agents/jobs to avoid duplicates, and dispatch or reattach the eligible unfinished agents through their concrete current role/operation events and current model selection. Keep stable task/TODO ids, bounded context, checklist and correction counters; do not finish with a status-only handoff, ask again for standing permission, or execute their product work in the orchestrator. Session end is not cancellation; actual user-paused/cancelled units stay stopped."}
+  session_started: {name: "При начале сеанса", when: "every new top-level project session, regardless of mode or whether work is new or resumed; once per session, not every user turn", orchestrator_reads: &checkpoint_reads [&checkpoint ".qwen/ops/session-checkpoint.yaml", ".qwen/ops/model-correspondence.yaml"], agent_reads: [], action: "FIRST complete project_checkpoint_get for the verified production project, before task_intake, logger opening, repository investigation, git/site synchronization or agent dispatch; no memory search and no broad tool/server discovery before this read. Use the already exposed proxy call_server and configured production Formforge target; only strictly missing command help or minimal project identity resolution may precede the get. Null is a valid no-checkpoint result; an error is not null. Restore standing permissions, refresh prior technical blockers and continue already-authorized pending work unless explicitly user-stopped or a current gate fails. After the checkpoint read, select resume_saved_agents and automatically relaunch/reattach eligible unfinished agents; the orchestrator does not perform their product work itself. If the checkpoint records a runtime different from the current session (e.g. worked under qwen, switched to mcode), map the saved tier role onto the current runtime's model via ops/model-correspondence.yaml before resuming; never reuse a foreign runtime's literal model id."}
+  session_resumed: {when: "after compaction or when the top-level owner takes over an already initialized session from another session or model", orchestrator_reads: *checkpoint_reads, agent_reads: [], action: "FIRST complete project_checkpoint_get and restore the checkpoint before every ordinary resumed-session action; after the barrier refresh mutable facts through selected owners; no extra startup read or replacement session is required After the checkpoint read, select resume_saved_agents and automatically relaunch/reattach eligible unfinished agents; the orchestrator does not perform their product work itself. If the checkpoint records a runtime different from the current session (e.g. worked under qwen, switched to mcode), map the saved tier role onto the current runtime's model via ops/model-correspondence.yaml before resuming; never reuse a foreign runtime's literal model id."}
+  before_session_end: {when: "before ending the work session, preparing compaction, handing over to another model/session, or a known shutdown/context-loss boundary", orchestrator_reads: [*checkpoint, ".qwen/ops/agent-resume.yaml", *logger], agent_reads: [*checkpoint], action: "On session-end command, stop new product dispatch and request compact handoff capsules from existing agents. Save EVERY unfinished agent unit with stable task/role/context/worktree/checklist/result/job refs and first continuation action in the production Formforge checkpoint, then verify by readback. Mark session-ended work resumable; preserve explicit task pauses/cancellations. No new product work during shutdown. Then, with no further command, perform session-checkpoint after_save_integration: commit all work, merge ALL branches/worktrees into the working branch (a resolvable conflict of finished work is resolved and merged; a conflicting branch of an unfinished task is left unmerged and recorded), remove EVERY linked worktree, synchronize ALL project repositories with ref/tree proof, then re-save and read back the checkpoint."}
+  production_green_cleanup: {when: "EVERY production run finishes GREEN on its required named checks (including a production-only project)", orchestrator_reads: &route [*orch, *models], agent_reads: [&delivery ".qwen/ops/delivery.yaml"], action: "MUST dispatch the complete post_production_cleanup block immediately on EVERY production GREEN, merge accepted project branches/worktrees, prove ancestry, delete merged clean linked worktrees and synchronize ALL project repositories with ref/tree readback; no separate user command or full pipeline is required"}
   task_intake:
     when: every new user request
     orchestrator_reads: []
@@ -42,20 +42,20 @@ events:
     action: read that exact file completely through EOF without following its links
   agent_dispatch:
     when: before selecting a model, writing an agent prompt, or launching an agent
-    orchestrator_reads: [*orch, .qwen/roles/laws-orchestrator.yaml, *models, *logger]
+    orchestrator_reads: [*orch, &olaws .qwen/roles/laws-orchestrator.yaml, *models, *logger]
     action: select exactly one concrete role-dispatch event below and every matching operation event; openai:qwen4-max launches need user permission (max_launch_gate)
   dispatch_planner:
     when: immediately before launching the non-decomposition planner for a project matrix TODO, normative candidate preparation or user-authorized freeze
     orchestrator_reads: []
-    agent_reads: [&common .qwen/roles/common.yaml, &common_laws .qwen/roles/laws-common.yaml, .qwen/roles/laws-planner.yaml, &tooling .qwen/roles/tooling.yaml, .qwen/roles/planner.yaml, *logger]
+    agent_reads: [&common .qwen/roles/common.yaml, &common_laws .qwen/roles/laws-common.yaml, .qwen/roles/laws-planner.yaml, &tooling .qwen/roles/tooling.yaml, &planner .qwen/roles/planner.yaml, *logger]
   dispatch_planner_g:
     when: immediately before launching one G-step author
     orchestrator_reads: []
-    agent_reads: [&planner_common .qwen/roles/planner-common.yaml, .qwen/roles/planner-g.yaml, *tooling, &plan_context .qwen/ops/planning-context.yaml, &authoring .qwen/ops/planning-authoring.yaml, &common_gate .qwen/ops/planning-common-gate.yaml, .qwen/ops/planning-child-dispatch.yaml, *logger]
+    agent_reads: [&planner_common .qwen/roles/planner-common.yaml, .qwen/roles/planner-g.yaml, *tooling, &plan_context .qwen/ops/planning-context.yaml, &authoring .qwen/ops/planning-authoring.yaml, &common_gate .qwen/ops/planning-common-gate.yaml, &child .qwen/ops/planning-child-dispatch.yaml, *logger]
   dispatch_planner_t:
     when: a G owner launches one direct T-step author
     orchestrator_reads: []
-    agent_reads: [*planner_common, .qwen/roles/planner-t.yaml, *tooling, *plan_context, *authoring, *common_gate, .qwen/ops/planning-child-dispatch.yaml, *logger]
+    agent_reads: [*planner_common, .qwen/roles/planner-t.yaml, *tooling, *plan_context, *authoring, *common_gate, *child, *logger]
   dispatch_planner_a:
     when: a T owner launches one direct A-step author
     orchestrator_reads: []
@@ -63,28 +63,28 @@ events:
   dispatch_researcher:
     when: immediately before launching a researcher
     orchestrator_reads: []
-    agent_reads: [*common, *common_laws, .qwen/roles/laws-researcher.yaml, *tooling, .qwen/roles/researcher.yaml, &cas_tools .qwen/ops/cas-tools.yaml, *logger]
+    agent_reads: [*common, *common_laws, &rlaws .qwen/roles/laws-researcher.yaml, *tooling, &researcher .qwen/roles/researcher.yaml, &cas_tools .qwen/ops/cas-tools.yaml, *logger]
   dispatch_context_former:
     when: immediately before launching a context_former
     orchestrator_reads: []
-    agent_reads: [*common, *common_laws, .qwen/roles/laws-researcher.yaml, *tooling, .qwen/roles/context_former.yaml, *logger]
+    agent_reads: [*common, *common_laws, *rlaws, *tooling, &context .qwen/roles/context_former.yaml, *logger]
   dispatch_coder:
     when: immediately before launching a coder
     orchestrator_reads: []
-    agent_reads: [*common, *common_laws, .qwen/roles/laws-coder.yaml, *tooling, .qwen/roles/coder.yaml, *cas_tools, *logger]
+    agent_reads: [*common, *common_laws, .qwen/roles/laws-coder.yaml, *tooling, &coder .qwen/roles/coder.yaml, *cas_tools, *logger]
   dispatch_tester:
     when: immediately before launching a tester
     orchestrator_reads: []
     agent_reads: [*common, *common_laws, .qwen/roles/laws-tester.yaml, *tooling, &tester .qwen/roles/tester.yaml, *cas_tools, *logger]
-  dispatch_conscience: {when: immediately before launching conscience, orchestrator_reads: [], agent_reads: [*common, &laws .qwen/roles/laws.yaml, .qwen/roles/conscience.yaml, *logger], model: {tier: factory-conscience, id: openai:qwen4-max}}
+  dispatch_conscience: {when: immediately before launching conscience, orchestrator_reads: [], agent_reads: [*common, &laws .qwen/roles/laws.yaml, &risk .qwen/roles/conscience.yaml, *logger], model: {tier: factory-conscience, id: openai:qwen4-max}}
   dispatch_plan_state_operator: {when: immediately before one mechanical plan revision-state transition, orchestrator_reads: [], agent_reads: [.qwen/roles/plan-state-operator.yaml, *logger], model: {tier: factory-a, id: openai:deepseek-v4.1-flash}}
   dispatch_plan_checker_a: {when: immediately before checking one live A step, orchestrator_reads: [], agent_reads: [&plan_checker .qwen/roles/plan-checker.yaml, *logger], model: {tier: factory-a, id: openai:deepseek-v4.1-flash}}
-  dispatch_plan_checker_t: {when: immediately before checking one live T step, orchestrator_reads: [], agent_reads: [*plan_checker, *logger], model: {tier: factory-t, id: openai:deepseek-v4-pro}}
-  dispatch_plan_checker_g: {when: immediately before checking one live G step, orchestrator_reads: [], agent_reads: [*plan_checker, *logger], model: {tier: factory-g, id: openai:qwen4-max}}
+  dispatch_plan_checker_t: {when: immediately before checking one live T step, orchestrator_reads: [], agent_reads: &checks [*plan_checker, *logger], model: {tier: factory-t, id: openai:deepseek-v4-pro}}
+  dispatch_plan_checker_g: {when: immediately before checking one live G step, orchestrator_reads: [], agent_reads: *checks, model: {tier: factory-g, id: openai:qwen4-max}}
   dispatch_plan_todo_api_researcher: {when: an unknown external-service API nuance blocks one finding classification, orchestrator_reads: [], agent_reads: [.qwen/roles/plan-api-researcher.yaml, *logger], model: {tier: factory-t, id: openai:deepseek-v4-pro}}
   dispatch_plan_todo_corrector_a: {when: a live A finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [&plan_todo_corrector .qwen/roles/plan-todo-corrector.yaml, *logger], model: {tier: factory-a, id: openai:deepseek-v4.1-flash}}
-  dispatch_plan_todo_corrector_t: {when: a live T finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [*plan_todo_corrector, *logger], model: {tier: factory-t, id: openai:deepseek-v4-pro}}
-  dispatch_plan_todo_corrector_g: {when: a live G finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: [*plan_todo_corrector, *logger], model: {tier: factory-g, id: openai:qwen4-max}}
+  dispatch_plan_todo_corrector_t: {when: a live T finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: &repair [*plan_todo_corrector, *logger], model: {tier: factory-t, id: openai:deepseek-v4-pro}}
+  dispatch_plan_todo_corrector_g: {when: a live G finding exceeds direct orchestrator authority, orchestrator_reads: [], agent_reads: *repair, model: {tier: factory-g, id: openai:qwen4-max}}
   declared_mode:
     when: the task or assigned stage selects a canonical mode or any key/value in `mode_aliases`
     orchestrator_reads: []
@@ -100,11 +100,12 @@ events:
   local_repository_access:
     when: before an assigned stage's first local repository read, search or shell inspection
     orchestrator_reads: []
-    agent_reads: [.qwen/ops/local-tools.yaml]
+    agent_reads: [&local .qwen/ops/local-tools.yaml]
   manual_file_edit:
     when: before an assigned stage's first manual file edit
     orchestrator_reads: []
-    agent_reads: [.qwen/ops/editing.yaml]
+    agent_reads: [&editing .qwen/ops/editing.yaml]
+  pipeline_or_config_edit: {when: before creating or changing a pipeline or configuration file, orchestrator_reads: [], agent_reads: [.qwen/ops/service-network.yaml]}
   verification_or_pipeline:
     when: before an assigned stage's first verification, pipeline check or pipeline edit; also when `pipeline` is missing or a runner other than `pipeline` appears
     orchestrator_reads: []
@@ -115,7 +116,7 @@ events:
     agent_reads: [*delivery, *testing]
   planning_authoring:
     when: the user asks to create or revise HRS, MRS, G, T or A planning artifacts
-    orchestrator_reads: [*orch, .qwen/roles/laws-orchestrator.yaml, *plan_context, *common_gate, *authoring]
+    orchestrator_reads: [*orch, *olaws, *plan_context, *common_gate, *authoring]
     action: orchestrator authors HRS/MRS and plan common, then dispatches exactly one G owner
   plan_child_dispatch:
     when: immediately before preparing or dispatching a G, T or A plan-authoring assignment
@@ -128,47 +129,48 @@ events:
     agent_reads: [*plan_checker, .qwen/ops/plan-step-check.yaml]
     action: create the root TODO; for pre-freeze cover every live G/T/A step; dispatch by live level; route UUID-only corrections in one mutable candidate; enforce the closed-child barrier; final GREEN permits only a freeze request, never freeze
   plan_todo_repair: {when: plan_todo_repair mode is explicitly active for one exact root review TODO, orchestrator_reads: [*orch, .qwen/ops/plan-todo-repair.yaml, *models], agent_reads: [], action: "process direct children serially; research unknown external APIs first; enforce 8k/24k context, 1k/3k mutation and three-step caps; delegate overflow by UUID; one terminal affected-scope check; never freeze or commit"}
-  plan_open_editable_successor: {when: one frozen plan needs an editable successor for approved corrections, orchestrator_reads: [*plan_runtime], agent_reads: [.qwen/ops/plan-state-transition.yaml], action: dispatch exact four-line open_editable_successor envelope; no checklist, TODO, step mutation, history or extra readback}
-  plan_freeze_authorization: {when: only after the user explicitly authorizes freezing the exact presented current plan/revision, orchestrator_reads: [*plan_runtime], agent_reads: [.qwen/ops/plan-state-transition.yaml], action: dispatch exact four-line freeze_authorized_candidate envelope; fresh identity read and one freeze only if unchanged}
+  plan_open_editable_successor: {when: one frozen plan needs an editable successor for approved corrections, orchestrator_reads: [*plan_runtime], agent_reads: [&transition .qwen/ops/plan-state-transition.yaml], action: dispatch exact four-line open_editable_successor envelope; no checklist, TODO, step mutation, history or extra readback}
+  plan_freeze_authorization: {when: only after the user explicitly authorizes freezing the exact presented current plan/revision, orchestrator_reads: [*plan_runtime], agent_reads: [*transition], action: dispatch exact four-line freeze_authorized_candidate envelope; fresh identity read and one freeze only if unchanged}
   product_or_repository_analysis:
     when: the request requires reading, searching or judging product or test sources
-    orchestrator_reads: [*orch, *models]
-    agent_reads: [.qwen/roles/researcher.yaml, .qwen/ops/local-tools.yaml]
+    orchestrator_reads: *route
+    agent_reads: [*researcher, *local]
     action: dispatch a researcher; do not inspect the repository in the orchestrator session
   bounded_context_formation:
     when: a contract-selected unit must assemble bounded non-authoring context for another owner
-    orchestrator_reads: [*orch, *models]
-    agent_reads: [.qwen/roles/context_former.yaml]
+    orchestrator_reads: *route
+    agent_reads: [*context]
     action: dispatch context_former for the declared bounded non-authoring context only
   implementation_or_bugfix:
     when: the request requires product edits, a bug fix, packaging or delivery
-    orchestrator_reads: [*orch, *models]
-    agent_reads: [.qwen/roles/coder.yaml, *tester, .qwen/ops/editing.yaml, *testing, *delivery]
+    orchestrator_reads: *route
+    agent_reads: [*coder, *tester, *editing, *testing, *delivery]
     action: on the TODO tree of `laws.todo_tree_work`, no plan read or written; tester establishes the mapped RED, coder corrects the proven cause, the real mapped check decides the next transition and resolves its step TODO
   external_surface_change:
     when: a command, API schema, result, side effect, public callable or signature changes
-    orchestrator_reads: [*orch, *models]
-    agent_reads: [.qwen/roles/planner.yaml, *tester, *plan_runtime, *authoring, *testing, *delivery]
+    orchestrator_reads: *route
+    agent_reads: [*planner, *tester, *plan_runtime, *authoring, *testing, *delivery]
     action: planner opens one editable successor without asking, analyses HRS/MRS, offers HRS options for the user's permission, updates MRS, concepts and the matrix, writes no G/T/A step, then the user is asked and freeze happens only on permission; after it tester changes matrix/checks and proves RED; only then may coder change the contour
   pipeline_result:
     when: an agent returns a mapped pipeline RED or GREEN result
-    orchestrator_reads: [*orch, *models]
+    orchestrator_reads: *route
     action: route RED to the corrective rank of `laws.cheapest_capable_model`; on complete-block DEV GREEN with dev_prod true MUST dispatch merged-worktree cleanup then production from main and the same named checks; on production GREEN MUST dispatch post_production_cleanup (merge branches/worktrees, delete merged clean trees, full project repository synchronization) before reporting (laws.deployment_block_lifecycle); other GREEN routes to the next planned unit
   requested_risk_report:
     when: after pipeline evidence, the user requests a human-readable risk report
-    orchestrator_reads: [*orch, *models]
-    agent_reads: [.qwen/roles/conscience.yaml]
+    orchestrator_reads: *route
+    agent_reads: [*risk]
     action: dispatch the explicitly highest-tier conscience after pipeline evidence; its report never replaces pipeline acceptance
   plan_operation_outside_authoring:
     when: an assigned unit opens, continues, mutates, validates or closes planning runtime state
-    orchestrator_reads: [*orch, *models]
+    orchestrator_reads: *route
     agent_reads: [*plan_runtime]
     action: dispatch the stage owner selected by the current plan operation; the orchestrator does not inspect lower-level artifacts
+  documentation_edit: {when: before creating or editing documentation or `help` or `info` output, orchestrator_reads: [], agent_reads: [.qwen/ops/documentation-format.yaml]}
   documentation_store:
     when: an assigned unit reads or writes the documentation server
     orchestrator_reads: []
     agent_reads: [.qwen/ops/doc-store-tools.yaml]
-  service_defect_detected: {when: an actual error is discovered in any used service OWN or FOREIGN, orchestrator_reads: [.qwen/ops/service-bugs.yaml], agent_reads: [.qwen/ops/service-bugs.yaml], action: immediately create and read back a bug anchored to the project needing the fix with executing model and discovery project recorded; no deferred handoff}
+  service_defect_detected: {when: an actual error is discovered in any used service OWN or FOREIGN, orchestrator_reads: [&bugs .qwen/ops/service-bugs.yaml], agent_reads: [*bugs], action: immediately create and read back a bug anchored to the project needing the fix with executing model and discovery project recorded; no deferred handoff}
   cas_operation:
     when: an assigned unit uses CAS; file_access is cas or local_ide; tree analysis, a structural rewrite such as splitting a file/class, extracting a method or constant, or extracting a superclass, code that is too long, too complex or duplicated, server git, a file too large for one inline call, a lock, job id, index-health or claim that something is absent from the project is involved; or the user explicitly commands local-to-CAS synchronization
     orchestrator_reads: []

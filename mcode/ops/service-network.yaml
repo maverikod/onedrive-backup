@@ -1,0 +1,20 @@
+# Smart Assistant network addressing
+# EVENT-SELECTED OPERATION CARD. Only `roles/triggers.yaml` selects this file.
+
+scope: Service endpoints reached within or from outside the Docker network `smart-assistant`.
+addressing:
+  inside: >-
+    When the caller and target share `smart-assistant`, use the target's Docker DNS service name
+    or network alias and its container port.
+  outside: >-
+    When the caller is outside `smart-assistant`, including a pipeline run on a local workstation,
+    use the reachable IP address of the Docker host and the published host port.
+transport: >-
+  Use mutual TLS (mTLS) by default for both paths. HTTP endpoints use `https://` with client
+  certificate authentication. Keep server certificate verification enabled and match the URL host
+  against its subjectAltName entry, dNSName for a Docker DNS name and iPAddress for a host IP.
+pipeline: >-
+  Choose the endpoint for the network of the process running the check. Keep the endpoint in
+  `pipeline/endpoints.env` under the applicable DEV or PROD configuration and consume it via
+  the pipeline's endpoint loader. If the same target is checked from both networks,
+  configure an endpoint for each path and select by caller network independently of DEV/PROD.

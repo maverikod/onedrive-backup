@@ -3,7 +3,7 @@
 # (session_started / session_resumed) so a session that switches runtime maps the
 # model recorded in the checkpoint onto the current runtime's equivalent tier.
 
-template_version: v1.7.116
+template_version: v1.7.117
 
 purpose: >-
   A checkpoint records the runtime and model a session worked under. When the next session

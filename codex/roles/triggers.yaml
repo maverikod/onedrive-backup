@@ -1,5 +1,5 @@
 # onedrive-backup — orchestrator event registry for Codex
-template_version: v1.7.116
+template_version: v1.7.117
 mode_aliases: {planning: [planning, plan], plan_todo_repair: [plan_todo_repair, plan-todo-repair, "исправление TODO после проверки плана"], analysis: [analysis, inspect], stupid_mode: [stupid_mode, stupid-mode, single-model, "Режим тупого"], no_logger_mode: [no_logger_mode, no-logger, "без логгера", "Режим без логгера"], prompt_development: [prompt_development, prompt-development, autonomy], refactoring: [refactoring, implement]}
 registry_contract:
   purpose: This complete startup registry selects files by event; it is not permission to read every path.
@@ -105,6 +105,7 @@ events:
     when: before an assigned stage's first manual file edit
     orchestrator_reads: []
     agent_reads: [codex/ops/editing.yaml]
+  pipeline_or_config_edit: {when: before creating or changing a pipeline or configuration file, orchestrator_reads: [], agent_reads: [codex/ops/service-network.yaml]}
   verification_or_pipeline:
     when: before an assigned stage's first verification, pipeline check or pipeline edit; also when `pipeline` is missing or a runner other than `pipeline` appears
     orchestrator_reads: []
@@ -164,6 +165,7 @@ events:
     orchestrator_reads: [codex/roles/orchestrator.yaml, codex/ops/model-selection.yaml]
     agent_reads: [codex/ops/planning-runtime.yaml]
     action: dispatch the stage owner selected by the current plan operation; the orchestrator does not inspect lower-level artifacts
+  documentation_edit: {when: before creating or editing documentation or `help` or `info` output, orchestrator_reads: [], agent_reads: [codex/ops/documentation-format.yaml]}
   documentation_store:
     when: an assigned unit reads or writes the documentation server
     orchestrator_reads: []

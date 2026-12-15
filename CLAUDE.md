@@ -30,7 +30,7 @@ No other contract, plan, project, context or tool read is allowed during startup
 
 # onedrive-backup - Claude operating contract
 
-**Prompts template:** `claude-prompts-v1` rev **1.7.116** (2026-12-14)
+**Prompts template:** `claude-prompts-v1` rev **1.7.117** (2026-12-15)
 
 This file is the entrypoint and is loaded automatically at session start.
 
